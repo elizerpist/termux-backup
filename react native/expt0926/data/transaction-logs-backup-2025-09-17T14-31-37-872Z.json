@@ -1,0 +1,98 @@
+{
+  "logs": [
+    {
+      "id": 250912,
+      "date": "2025.09.10",
+      "time": "15:30:00",
+      "geolocation": "Online",
+      "merchant": "Freelancer Projekt",
+      "amount": 80000,
+      "userAssignedName": "Hhj",
+      "transactionCategoryID": 4
+    },
+    {
+      "id": 250903,
+      "date": "2025.09.16",
+      "time": "19:54",
+      "geolocation": {
+        "latitude": null,
+        "longitude": null,
+        "address": "Unknown location"
+      },
+      "merchant": "Qq",
+      "amount": -1,
+      "userAssignedName": null,
+      "transactionCategoryID": 15
+    },
+    {
+      "id": 250904,
+      "date": "2025.09.16",
+      "time": "21:36",
+      "geolocation": {
+        "latitude": null,
+        "longitude": null,
+        "address": "Unknown location"
+      },
+      "merchant": "Zzrr",
+      "amount": -665,
+      "userAssignedName": "Zzrrtt",
+      "transactionCategoryID": 11
+    },
+    {
+      "id": 250905,
+      "date": "2025.09.16",
+      "time": "21:36",
+      "geolocation": {
+        "latitude": null,
+        "longitude": null,
+        "address": "Unknown location"
+      },
+      "merchant": "Zzrr",
+      "amount": -22,
+      "userAssignedName": "Zzrrtt",
+      "transactionCategoryID": 11
+    },
+    {
+      "id": 250801,
+      "date": "2025.08.16",
+      "time": "22:11",
+      "geolocation": {
+        "latitude": null,
+        "longitude": null,
+        "address": "Unknown location"
+      },
+      "merchant": "Rrrr",
+      "amount": 50000,
+      "userAssignedName": null,
+      "transactionCategoryID": 2
+    },
+    {
+      "id": 250802,
+      "date": "2025.08.16",
+      "time": "22:21",
+      "geolocation": {
+        "latitude": null,
+        "longitude": null,
+        "address": "Unknown location"
+      },
+      "merchant": "Wwwww",
+      "amount": -255,
+      "userAssignedName": null,
+      "transactionCategoryID": 1
+    },
+    {
+      "id": 250913,
+      "date": "2025.09.17",
+      "time": "7:08",
+      "geolocation": {
+        "latitude": null,
+        "longitude": null,
+        "address": "Unknown location"
+      },
+      "merchant": "Ttrrrzzz",
+      "amount": -888,
+      "userAssignedName": null,
+      "transactionCategoryID": 6
+    }
+  ]
+}

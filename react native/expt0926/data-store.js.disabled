@@ -1,0 +1,148 @@
+// Simple JSON file-based data storage for persistence
+const fs = require('fs').promises;
+const path = require('path');
+
+class DataStore {
+  constructor(filename = 'expense-data.json') {
+    this.filename = path.join(__dirname, 'data', filename);
+    this.data = {
+      transactions: [],
+      categories: {
+        expense: [
+          { id: 'food', name: 'Étel', colorSlot: 0, iconSlot: null }, // red, no icon
+          { id: 'entertainment', name: 'Szórakozás', colorSlot: 1, iconSlot: null }, // orange, no icon
+          { id: 'shopping', name: 'Vásárlás', colorSlot: 2, iconSlot: null } // yellow, no icon
+        ],
+        income: [
+          { id: 'salary', name: 'Fizetés', colorSlot: 4, iconSlot: null }, // green, no icon
+          { id: 'freelance', name: 'Szabadúszás', colorSlot: 6, iconSlot: null } // cyan, no icon
+        ]
+      },
+      nextId: 1
+    };
+    this.ensureDataDir();
+  }
+
+  async ensureDataDir() {
+    const dataDir = path.dirname(this.filename);
+    try {
+      await fs.mkdir(dataDir, { recursive: true });
+    } catch (error) {
+      console.warn('Could not create data directory:', error.message);
+    }
+  }
+
+  async load() {
+    try {
+      const data = await fs.readFile(this.filename, 'utf8');
+      this.data = JSON.parse(data);
+      console.log('📂 Data loaded from file:', this.filename);
+    } catch (error) {
+      console.log('📂 Creating new data file:', this.filename);
+      await this.save(); // Create initial file
+    }
+  }
+
+  async save() {
+    try {
+      const dataStr = JSON.stringify(this.data, null, 2);
+      await fs.writeFile(this.filename, dataStr, 'utf8');
+      console.log('💾 Data saved to file');
+    } catch (error) {
+      console.error('❌ Error saving data:', error.message);
+    }
+  }
+
+  // Transaction methods
+  getAllTransactions() {
+    return this.data.transactions;
+  }
+
+  getTransaction(id) {
+    return this.data.transactions.find(t => t.id === parseInt(id));
+  }
+
+  async addTransaction(transaction) {
+    transaction.id = this.data.nextId++;
+    this.data.transactions.unshift(transaction);
+    await this.save();
+    return transaction;
+  }
+
+  async updateTransaction(id, transaction) {
+    const index = this.data.transactions.findIndex(t => t.id === parseInt(id));
+    if (index === -1) return null;
+    
+    this.data.transactions[index] = { ...transaction, id: parseInt(id) };
+    await this.save();
+    return this.data.transactions[index];
+  }
+
+  async deleteTransaction(id) {
+    const index = this.data.transactions.findIndex(t => t.id === parseInt(id));
+    if (index === -1) return false;
+    
+    this.data.transactions.splice(index, 1);
+    await this.save();
+    return true;
+  }
+
+  // Category methods
+  getCategories() {
+    return this.data.categories;
+  }
+
+  getCategoriesByType(type) {
+    return this.data.categories[type] || [];
+  }
+
+  async addCategory(type, category) {
+    if (!this.data.categories[type]) {
+      this.data.categories[type] = [];
+    }
+    
+    // Ensure category has slot-based structure
+    const slotBasedCategory = {
+      ...category,
+      colorSlot: category.colorSlot || 4, // default green
+      iconSlot: category.iconSlot || null // default no icon
+    };
+    
+    // Remove old color/icon properties if they exist
+    delete slotBasedCategory.color;
+    delete slotBasedCategory.icon;
+    
+    this.data.categories[type].push(slotBasedCategory);
+    await this.save();
+    return slotBasedCategory;
+  }
+
+  async deleteCategory(type, id) {
+    if (!this.data.categories[type]) return false;
+    
+    const index = this.data.categories[type].findIndex(c => c.id === id);
+    if (index === -1) return false;
+    
+    this.data.categories[type].splice(index, 1);
+    await this.save();
+    return true;
+  }
+
+  // Backup methods
+  async createBackup() {
+    const timestamp = new Date().toISOString().replace(/[:.]/g, '-');
+    const backupFilename = this.filename.replace('.json', `-backup-${timestamp}.json`);
+    
+    try {
+      const dataStr = JSON.stringify(this.data, null, 2);
+      await fs.writeFile(backupFilename, dataStr, 'utf8');
+      console.log('🔄 Backup created:', backupFilename);
+      return backupFilename;
+    } catch (error) {
+      console.error('❌ Backup failed:', error.message);
+      return null;
+    }
+  }
+}
+
+module.exports = DataStore;

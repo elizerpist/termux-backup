@@ -1,0 +1,88 @@
+{
+  "searchHistory": [
+    {
+      "id": 1,
+      "query": "Tesco",
+      "timestamp": "2025-08-08T10:00:00Z",
+      "resultCount": 5,
+      "searchType": "merchant"
+    },
+    {
+      "id": 2,
+      "query": "Cinema",
+      "timestamp": "2025-08-07T15:30:00Z",
+      "resultCount": 2,
+      "searchType": "merchant"
+    },
+    {
+      "id": 3,
+      "query": "ABC Kft",
+      "timestamp": "2025-08-06T09:15:00Z",
+      "resultCount": 8,
+      "searchType": "merchant"
+    }
+  ],
+  "frequentMerchants": [
+    {
+      "name": "Unknown Merchant",
+      "frequency": 19,
+      "lastTransactionDate": "2025-09-10",
+      "totalAmount": null,
+      "averageAmount": null,
+      "suggestedTCID": 1,
+      "confidence": 0.95
+    },
+    {
+      "name": "Tesco Áruház",
+      "frequency": 15,
+      "lastTransactionDate": "2025-08-08",
+      "totalAmount": -187500,
+      "averageAmount": -12500,
+      "suggestedTCID": 1,
+      "confidence": 0.95
+    },
+    {
+      "name": "ABC Kft.",
+      "frequency": 12,
+      "lastTransactionDate": "2025-08-02",
+      "totalAmount": 3360000,
+      "averageAmount": 280000,
+      "suggestedTCID": 4,
+      "confidence": 0.98
+    },
+    {
+      "name": "Cinema City",
+      "frequency": 8,
+      "lastTransactionDate": "2025-08-03",
+      "totalAmount": -30400,
+      "averageAmount": -3800,
+      "suggestedTCID": 2,
+      "confidence": 0.9
+    }
+  ],
+  "filterHistory": [
+    {
+      "id": 1,
+      "filterType": "category",
+      "filterValue": "Élelmiszer",
+      "timestamp": "2025-08-08T12:00:00Z",
+      "usageCount": 5
+    },
+    {
+      "id": 2,
+      "filterType": "dateRange",
+      "filterValue": "2025-08-01_to_2025-08-31",
+      "timestamp": "2025-08-07T14:20:00Z",
+      "usageCount": 3
+    },
+    {
+      "id": 3,
+      "filterType": "amountRange",
+      "filterValue": "10000_to_50000",
+      "timestamp": "2025-08-06T16:45:00Z",
+      "usageCount": 2
+    }
+  ],
+  "suggestions": [],
+  "lastUpdated": "2025-09-10T03:10:54.385Z"
+}

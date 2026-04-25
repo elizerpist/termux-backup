@@ -1,0 +1,66 @@
+{
+  "logs": [
+    {
+      "id": 250909,
+      "date": "2025.09.12",
+      "time": "07:20:00",
+      "geolocation": "Metro",
+      "merchant": "BKV Havi Bérlet",
+      "amount": -9500,
+      "userAssignedName": "A",
+      "transactionCategoryID": 8
+    },
+    {
+      "id": 250912,
+      "date": "2025.09.10",
+      "time": "15:30:00",
+      "geolocation": "Online",
+      "merchant": "Freelancer Projekt",
+      "amount": 75000,
+      "userAssignedName": null,
+      "transactionCategoryID": 2
+    },
+    {
+      "id": 250906,
+      "date": "2025.09.16",
+      "time": "19:19",
+      "geolocation": {
+        "latitude": null,
+        "longitude": null,
+        "address": "Unknown location"
+      },
+      "merchant": "I",
+      "amount": 8,
+      "userAssignedName": null,
+      "transactionCategoryID": 15
+    },
+    {
+      "id": 250907,
+      "date": "2025.09.16",
+      "time": "19:20",
+      "geolocation": {
+        "latitude": null,
+        "longitude": null,
+        "address": "Unknown location"
+      },
+      "merchant": "O",
+      "amount": 5,
+      "userAssignedName": null,
+      "transactionCategoryID": 21
+    },
+    {
+      "id": 250908,
+      "date": "2025.09.16",
+      "time": "19:24",
+      "geolocation": {
+        "latitude": null,
+        "longitude": null,
+        "address": "Unknown location"
+      },
+      "merchant": "Jj",
+      "amount": 3,
+      "userAssignedName": null,
+      "transactionCategoryID": 1
+    }
+  ]
+}

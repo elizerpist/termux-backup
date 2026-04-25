@@ -1,0 +1,60 @@
+{
+  "notifications": [
+    {
+      "id": "recurring_1758112600879qjr93k562_1758256558010",
+      "type": "recurring_transaction_alert",
+      "recurringTransactionId": "1758112600879qjr93k562",
+      "transactionId": "2509180001",
+      "recurringName": "Anya",
+      "amount": -30000,
+      "categoryId": "15",
+      "categoryName": "Gghh",
+      "triggerDate": "2025-09-18T12:45:00.000Z",
+      "nextDueDate": "2025-10-18T22:00:00.000Z",
+      "title": "Ismétlődő tranzakció: Anya",
+      "message": "30,000 Ft automatikusan hozzáadva - Gghh",
+      "timestamp": "2025-09-18T12:45:00.000Z",
+      "isRead": false,
+      "isActive": true,
+      "priority": "medium"
+    },
+    {
+      "id": "recurring_17582804382571un1b0vqx_1758256650000",
+      "type": "recurring_transaction_alert",
+      "recurringTransactionId": "17582804382571un1b0vqx",
+      "transactionId": "2509250001",
+      "recurringName": "Qweqwe",
+      "amount": -20000,
+      "categoryId": "11",
+      "categoryName": "Gggg",
+      "triggerDate": "2025-09-25T16:20:00.000Z",
+      "nextDueDate": "2025-10-25T22:00:00.000Z",
+      "title": "Ismétlődő tranzakció: Qweqwe",
+      "message": "20,000 Ft automatikusan hozzáadva - Gggg",
+      "timestamp": "2025-09-25T16:20:00.000Z",
+      "isRead": false,
+      "isActive": true,
+      "priority": "medium"
+    },
+    {
+      "id": "recurring_1758283739665n77xv6uf2_1758256358010",
+      "type": "recurring_transaction_alert",
+      "recurringTransactionId": "1758283739665n77xv6uf2",
+      "transactionId": "2509060001",
+      "recurringName": "Zztt",
+      "amount": -20,
+      "categoryId": "24",
+      "categoryName": "Nnn",
+      "triggerDate": "2025-09-06T09:30:00.000Z",
+      "nextDueDate": "2025-10-06T22:00:00.000Z",
+      "title": "Ismétlődő tranzakció: Zztt",
+      "message": "20 Ft automatikusan hozzáadva - Nnn",
+      "timestamp": "2025-09-06T09:30:00.000Z",
+      "isRead": false,
+      "isActive": true,
+      "priority": "medium"
+    }
+  ],
+  "lastUpdated": "2025-09-25T16:20:00.000Z",
+  "count": 3
+}

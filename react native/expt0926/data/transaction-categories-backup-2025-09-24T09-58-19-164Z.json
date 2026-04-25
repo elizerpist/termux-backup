@@ -1,0 +1,18 @@
+{
+  "categories": [
+    {
+      "transactionCategoryID": 1,
+      "name": "Test Category",
+      "type": "kiadás",
+      "colorSlot": 0,
+      "iconSlot": 0,
+      "backgroundColor": "#ef4444",
+      "icon": null,
+      "notification": null,
+      "hasLimit": false,
+      "limitAmount": 0,
+      "alertActive": false
+    }
+  ],
+  "nextTCID": 2
+}

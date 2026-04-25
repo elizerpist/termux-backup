@@ -1,0 +1,101 @@
+[
+  {
+    "id": "mb_1758293218736_0el3izfh3",
+    "monthKey": "2025-09",
+    "categoryId": "budget",
+    "categoryType": "budget",
+    "hasLimit": true,
+    "limitAmount": 3,
+    "alertActive": false,
+    "createdAt": "2025-09-19T14:46:58.737Z",
+    "updatedAt": "2025-09-19T14:49:07.176Z"
+  },
+  {
+    "id": "mb_1758293232263_aucyeih1p",
+    "monthKey": "2025-09",
+    "categoryId": "1",
+    "categoryType": "category",
+    "hasLimit": true,
+    "limitAmount": 298026,
+    "alertActive": true,
+    "createdAt": "2025-09-19T14:47:12.263Z",
+    "updatedAt": "2025-09-20T17:54:30.670Z"
+  },
+  {
+    "id": "mb_1758293359397_gtrahx7sq",
+    "monthKey": "2025-10",
+    "categoryId": "budget",
+    "categoryType": "budget",
+    "hasLimit": true,
+    "limitAmount": 252,
+    "alertActive": true,
+    "createdAt": "2025-09-19T14:49:19.397Z",
+    "updatedAt": "2025-09-19T14:49:27.745Z"
+  },
+  {
+    "id": "mb_1758303549238_qe8werz6z",
+    "monthKey": "2025-09",
+    "categoryId": "6",
+    "categoryType": "category",
+    "hasLimit": true,
+    "limitAmount": 120,
+    "alertActive": true,
+    "createdAt": "2025-09-19T17:39:09.239Z",
+    "updatedAt": "2025-09-20T18:51:22.714Z"
+  },
+  {
+    "id": "mb_1758316024577_e87025pwo",
+    "monthKey": "2025-09",
+    "categoryId": "23",
+    "categoryType": "category",
+    "hasLimit": true,
+    "limitAmount": 100,
+    "alertActive": false,
+    "createdAt": "2025-09-19T21:07:04.577Z",
+    "updatedAt": "2025-09-19T21:22:55.176Z"
+  },
+  {
+    "id": "mb_1758341813932_s6byivsmf",
+    "monthKey": "2025-09",
+    "categoryId": "24",
+    "categoryType": "category",
+    "hasLimit": true,
+    "limitAmount": 100,
+    "alertActive": false,
+    "createdAt": "2025-09-20T04:16:53.933Z",
+    "updatedAt": "2025-09-20T04:16:53.933Z"
+  },
+  {
+    "id": "mb_1758353441991_lfn3i49lt",
+    "monthKey": "2025-09",
+    "categoryId": "11",
+    "categoryType": "category",
+    "hasLimit": true,
+    "limitAmount": 100,
+    "alertActive": false,
+    "createdAt": "2025-09-20T07:30:41.992Z",
+    "updatedAt": "2025-09-20T07:30:41.992Z"
+  },
+  {
+    "id": "mb_1758377788126_retivgse4",
+    "monthKey": "2025-08",
+    "categoryId": "1",
+    "categoryType": "category",
+    "hasLimit": true,
+    "limitAmount": 500,
+    "alertActive": true,
+    "createdAt": "2025-09-20T14:16:28.127Z",
+    "updatedAt": "2025-09-20T14:16:28.127Z"
+  },
+  {
+    "id": "mb_1758383223831_trtexixm7",
+    "monthKey": "2025-10",
+    "categoryId": "1",
+    "categoryType": "category",
+    "hasLimit": true,
+    "limitAmount": 122070,
+    "alertActive": true,
+    "createdAt": "2025-09-20T15:47:03.831Z",
+    "updatedAt": "2025-09-20T15:47:03.831Z"
+  }
+]

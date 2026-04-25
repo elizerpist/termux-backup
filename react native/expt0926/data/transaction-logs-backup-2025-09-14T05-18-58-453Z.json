@@ -1,0 +1,134 @@
+{
+  "logs": [
+    {
+      "id": 250901,
+      "date": "2025.09.14",
+      "time": "09:30:00",
+      "geolocation": "Tesco",
+      "merchant": "Tesco Áruház",
+      "amount": -15500,
+      "userAssignedName": null,
+      "transactionCategoryID": 1
+    },
+    {
+      "id": 250902,
+      "date": "2025.09.14",
+      "time": "08:15:00",
+      "geolocation": "BKK",
+      "merchant": "BKK Jegy",
+      "amount": -350,
+      "userAssignedName": null,
+      "transactionCategoryID": 3
+    },
+    {
+      "id": 250903,
+      "date": "2025.09.14",
+      "time": "12:45:00",
+      "geolocation": "CBA",
+      "merchant": "CBA Élelmiszerbolt",
+      "amount": -8900,
+      "userAssignedName": null,
+      "transactionCategoryID": 1
+    },
+    {
+      "id": 250904,
+      "date": "2025.09.14",
+      "time": "16:20:00",
+      "geolocation": "MOL",
+      "merchant": "MOL Benzinkút",
+      "amount": -12000,
+      "userAssignedName": null,
+      "transactionCategoryID": 3
+    },
+    {
+      "id": 250905,
+      "date": "2025.09.13",
+      "time": "19:30:00",
+      "geolocation": "Aldi",
+      "merchant": "Aldi Bevásárlás",
+      "amount": -6750,
+      "userAssignedName": null,
+      "transactionCategoryID": 1
+    },
+    {
+      "id": 250906,
+      "date": "2025.09.13",
+      "time": "14:15:00",
+      "geolocation": "Pharmacy",
+      "merchant": "Richter Gyógyszertár",
+      "amount": -4500,
+      "userAssignedName": null,
+      "transactionCategoryID": 6
+    },
+    {
+      "id": 250907,
+      "date": "2025.09.13",
+      "time": "10:30:00",
+      "geolocation": "Spar",
+      "merchant": "Spar Market",
+      "amount": -11200,
+      "userAssignedName": null,
+      "transactionCategoryID": 1
+    },
+    {
+      "id": 250908,
+      "date": "2025.09.12",
+      "time": "16:45:00",
+      "geolocation": "Mall",
+      "merchant": "Westend Shopping",
+      "amount": -25000,
+      "userAssignedName": null,
+      "transactionCategoryID": 8
+    },
+    {
+      "id": 250909,
+      "date": "2025.09.12",
+      "time": "07:20:00",
+      "geolocation": "Metro",
+      "merchant": "BKV Havi Bérlet",
+      "amount": -9500,
+      "userAssignedName": null,
+      "transactionCategoryID": 3
+    },
+    {
+      "id": 250910,
+      "date": "2025.09.12",
+      "time": "18:30:00",
+      "geolocation": "Restaurant",
+      "merchant": "McDonald's",
+      "amount": -2800,
+      "userAssignedName": null,
+      "transactionCategoryID": 1
+    },
+    {
+      "id": 250911,
+      "date": "2025.09.01",
+      "time": "09:00:00",
+      "geolocation": "Bank Transfer",
+      "merchant": "Havi Fizetés",
+      "amount": 350000,
+      "userAssignedName": null,
+      "transactionCategoryID": 4
+    },
+    {
+      "id": 250912,
+      "date": "2025.09.10",
+      "time": "15:30:00",
+      "geolocation": "Online",
+      "merchant": "Freelancer Projekt",
+      "amount": 75000,
+      "userAssignedName": null,
+      "transactionCategoryID": 18
+    },
+    {
+      "id": 250913,
+      "date": "2025.09.08",
+      "time": "11:15:00",
+      "geolocation": "Cash",
+      "merchant": "Születésnapi Ajándék",
+      "amount": 20000,
+      "userAssignedName": null,
+      "transactionCategoryID": 18
+    }
+  ]
+}

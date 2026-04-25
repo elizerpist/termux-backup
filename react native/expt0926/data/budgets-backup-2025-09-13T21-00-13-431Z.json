@@ -1,0 +1,33 @@
+{
+  "budgets": [
+    {
+      "id": 1,
+      "transactionCategoryID": 1,
+      "name": "Élelmiszer költségkeret",
+      "monthlyLimit": 50000,
+      "alertThreshold": 80,
+      "currentMonth": "2025-09",
+      "currentSpent": 12500,
+      "isActive": true,
+      "createdAt": "2025-09-08T21:15:54.371Z"
+    },
+    {
+      "id": 2,
+      "transactionCategoryID": 2,
+      "name": "Szórakozás költségkeret",
+      "monthlyLimit": 30000,
+      "alertThreshold": 75,
+      "currentMonth": "2025-09",
+      "currentSpent": 3800,
+      "isActive": true,
+      "createdAt": "2025-09-08T21:15:54.371Z"
+    }
+  ],
+  "alertHistory": [],
+  "nextBudgetId": 3,
+  "overviewBudget": {
+    "limit": 7,
+    "hasLimit": true,
+    "alertActive": false
+  }
+}

@@ -1,0 +1,358 @@
+{
+  "searchHistory": [
+    {
+      "id": 1,
+      "query": "Tesco",
+      "timestamp": "2025-08-08T10:00:00Z",
+      "resultCount": 5,
+      "searchType": "merchant"
+    },
+    {
+      "id": 2,
+      "query": "Cinema",
+      "timestamp": "2025-08-07T15:30:00Z",
+      "resultCount": 2,
+      "searchType": "merchant"
+    },
+    {
+      "id": 3,
+      "query": "ABC Kft",
+      "timestamp": "2025-08-06T09:15:00Z",
+      "resultCount": 8,
+      "searchType": "merchant"
+    }
+  ],
+  "frequentMerchants": [
+    {
+      "name": "Unknown Merchant",
+      "frequency": 71,
+      "lastTransactionDate": "2025-09-16",
+      "totalAmount": null,
+      "averageAmount": null,
+      "suggestedTCID": 1,
+      "confidence": 0.95
+    },
+    {
+      "name": "Tesco Áruház",
+      "frequency": 16,
+      "lastTransactionDate": "2025-09-14",
+      "totalAmount": -203000,
+      "averageAmount": -12687.5,
+      "suggestedTCID": 1,
+      "confidence": 0.95
+    },
+    {
+      "name": "ABC Kft.",
+      "frequency": 12,
+      "lastTransactionDate": "2025-08-02",
+      "totalAmount": 3360000,
+      "averageAmount": 280000,
+      "suggestedTCID": 4,
+      "confidence": 0.98
+    },
+    {
+      "name": "Cinema City",
+      "frequency": 8,
+      "lastTransactionDate": "2025-08-03",
+      "totalAmount": -30400,
+      "averageAmount": -3800,
+      "suggestedTCID": 2,
+      "confidence": 0.9
+    },
+    {
+      "name": "G",
+      "frequency": 2,
+      "lastTransactionDate": "2025/09/16",
+      "totalAmount": 9,
+      "averageAmount": 4.5,
+      "suggestedTCID": 15,
+      "confidence": 0.7999999999999999
+    },
+    {
+      "name": "Z",
+      "frequency": 2,
+      "lastTransactionDate": "2025/09/16",
+      "totalAmount": -5,
+      "averageAmount": -2.5,
+      "suggestedTCID": 6,
+      "confidence": 0.7999999999999999
+    },
+    {
+      "name": "Tesco",
+      "frequency": 2,
+      "lastTransactionDate": "2025/09/16",
+      "totalAmount": -88,
+      "averageAmount": -44,
+      "suggestedTCID": 3,
+      "confidence": 0.7999999999999999
+    },
+    {
+      "name": "Zz",
+      "frequency": 2,
+      "lastTransactionDate": "2025/09/16",
+      "totalAmount": -109000,
+      "averageAmount": -54500,
+      "suggestedTCID": 8,
+      "confidence": 0.7999999999999999
+    },
+    {
+      "name": "BKK Jegy",
+      "frequency": 1,
+      "lastTransactionDate": "2025-09-14",
+      "totalAmount": -350,
+      "averageAmount": -350,
+      "suggestedTCID": 3,
+      "confidence": 0.7
+    },
+    {
+      "name": "CBA Élelmiszerbolt",
+      "frequency": 1,
+      "lastTransactionDate": "2025-09-14",
+      "totalAmount": -8900,
+      "averageAmount": -8900,
+      "suggestedTCID": 1,
+      "confidence": 0.7
+    },
+    {
+      "name": "MOL Benzinkút",
+      "frequency": 1,
+      "lastTransactionDate": "2025-09-14",
+      "totalAmount": -12000,
+      "averageAmount": -12000,
+      "suggestedTCID": 3,
+      "confidence": 0.7
+    },
+    {
+      "name": "Aldi Bevásárlás",
+      "frequency": 1,
+      "lastTransactionDate": "2025-09-13",
+      "totalAmount": -6750,
+      "averageAmount": -6750,
+      "suggestedTCID": 1,
+      "confidence": 0.7
+    },
+    {
+      "name": "Richter Gyógyszertár",
+      "frequency": 1,
+      "lastTransactionDate": "2025-09-13",
+      "totalAmount": -4500,
+      "averageAmount": -4500,
+      "suggestedTCID": 6,
+      "confidence": 0.7
+    },
+    {
+      "name": "Spar Market",
+      "frequency": 1,
+      "lastTransactionDate": "2025-09-13",
+      "totalAmount": -11200,
+      "averageAmount": -11200,
+      "suggestedTCID": 1,
+      "confidence": 0.7
+    },
+    {
+      "name": "Westend Shopping",
+      "frequency": 1,
+      "lastTransactionDate": "2025-09-12",
+      "totalAmount": -25000,
+      "averageAmount": -25000,
+      "suggestedTCID": 8,
+      "confidence": 0.7
+    },
+    {
+      "name": "BKV Havi Bérlet",
+      "frequency": 1,
+      "lastTransactionDate": "2025-09-12",
+      "totalAmount": -9500,
+      "averageAmount": -9500,
+      "suggestedTCID": 3,
+      "confidence": 0.7
+    },
+    {
+      "name": "McDonald's",
+      "frequency": 1,
+      "lastTransactionDate": "2025-09-12",
+      "totalAmount": -2800,
+      "averageAmount": -2800,
+      "suggestedTCID": 1,
+      "confidence": 0.7
+    },
+    {
+      "name": "Havi Fizetés",
+      "frequency": 1,
+      "lastTransactionDate": "2025-09-01",
+      "totalAmount": 350000,
+      "averageAmount": 350000,
+      "suggestedTCID": 4,
+      "confidence": 0.7
+    },
+    {
+      "name": "Freelancer Projekt",
+      "frequency": 1,
+      "lastTransactionDate": "2025-09-10",
+      "totalAmount": 75000,
+      "averageAmount": 75000,
+      "suggestedTCID": 18,
+      "confidence": 0.7
+    },
+    {
+      "name": "Születésnapi Ajándék",
+      "frequency": 1,
+      "lastTransactionDate": "2025-09-08",
+      "totalAmount": 20000,
+      "averageAmount": 20000,
+      "suggestedTCID": 18,
+      "confidence": 0.7
+    },
+    {
+      "name": "5",
+      "frequency": 1,
+      "lastTransactionDate": "2025/09/16",
+      "totalAmount": 50000,
+      "averageAmount": 50000,
+      "suggestedTCID": 8,
+      "confidence": 0.7
+    },
+    {
+      "name": "T",
+      "frequency": 1,
+      "lastTransactionDate": "2025/09/16",
+      "totalAmount": 1,
+      "averageAmount": 1,
+      "suggestedTCID": 6,
+      "confidence": 0.7
+    },
+    {
+      "name": "I",
+      "frequency": 1,
+      "lastTransactionDate": "2025/09/16",
+      "totalAmount": 8,
+      "averageAmount": 8,
+      "suggestedTCID": 15,
+      "confidence": 0.7
+    },
+    {
+      "name": "O",
+      "frequency": 1,
+      "lastTransactionDate": "2025/09/16",
+      "totalAmount": 5,
+      "averageAmount": 5,
+      "suggestedTCID": 21,
+      "confidence": 0.7
+    },
+    {
+      "name": "Jj",
+      "frequency": 1,
+      "lastTransactionDate": "2025/09/16",
+      "totalAmount": 3,
+      "averageAmount": 3,
+      "suggestedTCID": 1,
+      "confidence": 0.7
+    },
+    {
+      "name": "Tescod",
+      "frequency": 1,
+      "lastTransactionDate": "2025/09/16",
+      "totalAmount": -22,
+      "averageAmount": -22,
+      "suggestedTCID": 11,
+      "confidence": 0.7
+    },
+    {
+      "name": "Ii",
+      "frequency": 1,
+      "lastTransactionDate": "2025/09/16",
+      "totalAmount": -5999,
+      "averageAmount": -5999,
+      "suggestedTCID": 8,
+      "confidence": 0.7
+    },
+    {
+      "name": "Qq",
+      "frequency": 1,
+      "lastTransactionDate": "2025/09/16",
+      "totalAmount": -580,
+      "averageAmount": -580,
+      "suggestedTCID": 15,
+      "confidence": 0.7
+    },
+    {
+      "name": "Ttttt",
+      "frequency": 1,
+      "lastTransactionDate": "2025/09/16",
+      "totalAmount": -55,
+      "averageAmount": -55,
+      "suggestedTCID": 15,
+      "confidence": 0.7
+    },
+    {
+      "name": "Zzrr",
+      "frequency": 1,
+      "lastTransactionDate": "2025/09/16",
+      "totalAmount": -22,
+      "averageAmount": -22,
+      "suggestedTCID": 21,
+      "confidence": 0.7
+    },
+    {
+      "name": "Rrrr",
+      "frequency": 1,
+      "lastTransactionDate": "2025/08/16",
+      "totalAmount": 50000,
+      "averageAmount": 50000,
+      "suggestedTCID": 18,
+      "confidence": 0.7
+    },
+    {
+      "name": "Wwwww",
+      "frequency": 1,
+      "lastTransactionDate": "2025/08/16",
+      "totalAmount": -255,
+      "averageAmount": -255,
+      "suggestedTCID": 1,
+      "confidence": 0.7
+    },
+    {
+      "name": "Ttrrrzzz",
+      "frequency": 1,
+      "lastTransactionDate": "2025/09/17",
+      "totalAmount": -888,
+      "averageAmount": -888,
+      "suggestedTCID": 6,
+      "confidence": 0.7
+    },
+    {
+      "name": "Uuu",
+      "frequency": 1,
+      "lastTransactionDate": "2025/09/17",
+      "totalAmount": -130000,
+      "averageAmount": -130000,
+      "suggestedTCID": 21,
+      "confidence": 0.7
+    }
+  ],
+  "filterHistory": [
+    {
+      "id": 1,
+      "filterType": "category",
+      "filterValue": "Élelmiszer",
+      "timestamp": "2025-08-08T12:00:00Z",
+      "usageCount": 5
+    },
+    {
+      "id": 2,
+      "filterType": "dateRange",
+      "filterValue": "2025-08-01_to_2025-08-31",
+      "timestamp": "2025-08-07T14:20:00Z",
+      "usageCount": 3
+    },
+    {
+      "id": 3,
+      "filterType": "amountRange",
+      "filterValue": "10000_to_50000",
+      "timestamp": "2025-08-06T16:45:00Z",
+      "usageCount": 2
+    }
+  ],
+  "suggestions": [],
+  "lastUpdated": "2025-09-17T05:43:23.617Z"
+}

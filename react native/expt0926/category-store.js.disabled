@@ -1,0 +1,172 @@
+const fs = require('fs').promises;
+const path = require('path');
+
+class CategoryStore {
+  constructor() {
+    this.dataDir = path.join(__dirname, 'data');
+    this.categoriesFile = path.join(this.dataDir, 'categories.json');
+    this.categories = { expense: [], income: [] };
+    this.nextId = 1; // Auto-increment counter for new categories
+  }
+
+  async ensureDataDirectory() {
+    try {
+      await fs.access(this.dataDir);
+    } catch (error) {
+      await fs.mkdir(this.dataDir, { recursive: true });
+    }
+  }
+
+  async load() {
+    await this.ensureDataDirectory();
+    
+    try {
+      const data = await fs.readFile(this.categoriesFile, 'utf8');
+      const loadedData = JSON.parse(data);
+      this.categories = loadedData.categories || loadedData; // Support both new and old format
+      this.nextId = loadedData.nextId || this.calculateNextId();
+      console.log(`📂 Categories loaded from file: ${this.categoriesFile}`);
+      console.log(`🏷️  Categories loaded: ${this.categories.expense.length} expense, ${this.categories.income.length} income`);
+      console.log(`🔢 Next category ID: ${this.nextId}`);
+    } catch (error) {
+      if (error.code === 'ENOENT') {
+        console.log('📁 Categories file not found, creating with defaults...');
+        await this.createDefaultCategories();
+      } else {
+        console.error('❌ Error loading categories:', error);
+        throw error;
+      }
+    }
+  }
+
+  async save() {
+    await this.ensureDataDirectory();
+    
+    try {
+      const dataToSave = {
+        categories: this.categories,
+        nextId: this.nextId
+      };
+      const data = JSON.stringify(dataToSave, null, 2);
+      await fs.writeFile(this.categoriesFile, data, 'utf8');
+      
+      // Create backup
+      const timestamp = new Date().toISOString().replace(/[:.]/g, '-');
+      const backupFile = path.join(this.dataDir, `categories-backup-${timestamp}.json`);
+      await fs.writeFile(backupFile, data, 'utf8');
+      
+      console.log(`💾 Categories saved to: ${this.categoriesFile}`);
+      console.log(`🔄 Categories backup created: ${backupFile}`);
+    } catch (error) {
+      console.error('❌ Error saving categories:', error);
+      throw error;
+    }
+  }
+
+  async createDefaultCategories() {
+    // EMPTY DATABASE: No default categories
+    this.nextId = 1;
+    this.categories = {
+      expense: [],
+      income: []
+    };
+    
+    await this.save();
+  }
+
+  // Calculate next ID based on existing categories
+  calculateNextId() {
+    const allCategories = [...this.categories.expense, ...this.categories.income];
+    if (allCategories.length === 0) return 1;
+    
+    const maxId = Math.max(...allCategories.map(cat => 
+      typeof cat.id === 'number' ? cat.id : parseInt(cat.id) || 0
+    ));
+    return maxId + 1;
+  }
+
+  // Get all categories
+  getAllCategories() {
+    return this.categories;
+  }
+
+  // Get categories by type
+  getCategoriesByType(type) {
+    return this.categories[type] || [];
+  }
+
+  // Get category by ID
+  getCategoryById(id) {
+    const allCategories = [...this.categories.expense, ...this.categories.income];
+    return allCategories.find(cat => cat.id == id); // Use == to match both string and number IDs
+  }
+
+  // Add new category
+  async addCategory(categoryData) {
+    const { name, colorSlot = 4, iconSlot = null, type } = categoryData;
+    
+    // Auto-generate numeric ID
+    const id = this.nextId;
+
+    const newCategory = {
+      id,
+      name,
+      colorSlot, // slot alapú szín
+      iconSlot,  // slot alapú ikon (lehet null)
+      type,
+      transactions: 0
+    };
+
+    if (type === 'expense' || type === 'income') {
+      this.categories[type].push(newCategory);
+      this.nextId++; // Increment for next category
+      await this.save();
+      return newCategory;
+    } else {
+      throw new Error('Invalid category type. Must be "expense" or "income"');
+    }
+  }
+
+  // Update category
+  async updateCategory(id, updateData) {
+    const category = this.getCategoryById(id);
+    if (!category) {
+      throw new Error(`Category with ID '${id}' not found`);
+    }
+
+    // Update category data
+    Object.assign(category, updateData);
+    await this.save();
+    return category;
+  }
+
+  // Delete category
+  async deleteCategory(id) {
+    const expenseIndex = this.categories.expense.findIndex(cat => cat.id == id);
+    const incomeIndex = this.categories.income.findIndex(cat => cat.id == id);
+
+    if (expenseIndex !== -1) {
+      const deletedCategory = this.categories.expense.splice(expenseIndex, 1)[0];
+      await this.save();
+      return deletedCategory;
+    } else if (incomeIndex !== -1) {
+      const deletedCategory = this.categories.income.splice(incomeIndex, 1)[0];
+      await this.save();
+      return deletedCategory;
+    } else {
+      throw new Error(`Category with ID '${id}' not found`);
+    }
+  }
+
+  // Update transaction count for category
+  async updateTransactionCount(categoryId, increment = true) {
+    const category = this.getCategoryById(categoryId);
+    if (category) {
+      category.transactions += increment ? 1 : -1;
+      if (category.transactions < 0) category.transactions = 0;
+      await this.save();
+    }
+  }
+}
+
+module.exports = CategoryStore;

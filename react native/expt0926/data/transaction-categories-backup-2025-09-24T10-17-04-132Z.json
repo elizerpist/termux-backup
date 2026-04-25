@@ -1,0 +1,20 @@
+{
+  "categories": [
+    {
+      "transactionCategoryID": 5,
+      "name": "Rr",
+      "type": "bevétel",
+      "colorSlot": 15,
+      "iconSlot": 20,
+      "backgroundColor": "#3b82f6",
+      "icon": "./assets/mushroom.png",
+      "notification": null,
+      "hasLimit": false,
+      "limitAmount": 0,
+      "alertActive": false,
+      "isCustomIcon": true,
+      "originalIcon": null
+    }
+  ],
+  "nextTCID": 6
+}

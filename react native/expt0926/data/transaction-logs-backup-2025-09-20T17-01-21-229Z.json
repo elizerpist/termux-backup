@@ -1,0 +1,354 @@
+{
+  "logs": [
+    {
+      "id": 250912,
+      "date": "2025.09.10",
+      "time": "15:30:00",
+      "geolocation": "Online",
+      "merchant": "Freelancer Projekt",
+      "amount": 80000,
+      "userAssignedName": "Hhj",
+      "transactionCategoryID": 4
+    },
+    {
+      "id": 250903,
+      "date": "2025.09.16",
+      "time": "19:54",
+      "geolocation": {
+        "latitude": null,
+        "longitude": null,
+        "address": "Unknown location"
+      },
+      "merchant": "Qq",
+      "amount": -1,
+      "userAssignedName": null,
+      "transactionCategoryID": 1
+    },
+    {
+      "id": 250904,
+      "date": "2025.09.16",
+      "time": "21:36",
+      "geolocation": {
+        "latitude": null,
+        "longitude": null,
+        "address": "Unknown location"
+      },
+      "merchant": "Zzrr",
+      "amount": -665,
+      "userAssignedName": "Zzrrttui",
+      "transactionCategoryID": 6
+    },
+    {
+      "id": 250905,
+      "date": "2025.09.16",
+      "time": "21:36",
+      "geolocation": {
+        "latitude": null,
+        "longitude": null,
+        "address": "Unknown location"
+      },
+      "merchant": "Zzrr",
+      "amount": -22,
+      "userAssignedName": "Zzrrttui",
+      "transactionCategoryID": 6
+    },
+    {
+      "id": 250801,
+      "date": "2025.08.16",
+      "time": "22:11",
+      "geolocation": {
+        "latitude": null,
+        "longitude": null,
+        "address": "Unknown location"
+      },
+      "merchant": "Rrrr",
+      "amount": 50000,
+      "userAssignedName": null,
+      "transactionCategoryID": 2
+    },
+    {
+      "id": 250802,
+      "date": "2025.08.16",
+      "time": "22:21",
+      "geolocation": {
+        "latitude": null,
+        "longitude": null,
+        "address": "Unknown location"
+      },
+      "merchant": "Wwwww",
+      "amount": -255,
+      "userAssignedName": null,
+      "transactionCategoryID": 1
+    },
+    {
+      "id": 250913,
+      "date": "2025.09.17",
+      "time": "7:08",
+      "geolocation": {
+        "latitude": null,
+        "longitude": null,
+        "address": "Unknown location"
+      },
+      "merchant": "Ttrrrzzz",
+      "amount": -99,
+      "userAssignedName": null,
+      "transactionCategoryID": 1
+    },
+    {
+      "id": 250914,
+      "date": "2025.09.18",
+      "time": "16:54",
+      "geolocation": {
+        "latitude": null,
+        "longitude": null,
+        "address": "Unknown location"
+      },
+      "merchant": "4444",
+      "amount": -4444,
+      "userAssignedName": null,
+      "transactionCategoryID": 22
+    },
+    {
+      "id": 250915,
+      "date": "2025.09.18",
+      "time": "16:55",
+      "geolocation": {
+        "latitude": null,
+        "longitude": null,
+        "address": "Unknown location"
+      },
+      "merchant": "5555",
+      "amount": -5555,
+      "userAssignedName": "5555",
+      "transactionCategoryID": 23
+    },
+    {
+      "id": 250916,
+      "date": "2025.09.18",
+      "time": "16:56",
+      "geolocation": {
+        "latitude": null,
+        "longitude": null,
+        "address": "Unknown location"
+      },
+      "merchant": "66666",
+      "amount": -66666,
+      "userAssignedName": null,
+      "transactionCategoryID": 22
+    },
+    {
+      "id": 250917,
+      "date": "2025.09.18",
+      "time": "16:57",
+      "geolocation": {
+        "latitude": null,
+        "longitude": null,
+        "address": "Unknown location"
+      },
+      "merchant": "55555",
+      "amount": -55555,
+      "userAssignedName": "5555",
+      "transactionCategoryID": 23
+    },
+    {
+      "id": 250918,
+      "date": "2025.09.18",
+      "time": "17:11",
+      "geolocation": {
+        "latitude": null,
+        "longitude": null,
+        "address": "Unknown location"
+      },
+      "merchant": "55555",
+      "amount": -335,
+      "userAssignedName": "5555",
+      "transactionCategoryID": 23
+    },
+    {
+      "id": 250919,
+      "date": "2025.09.18",
+      "time": "17:24",
+      "geolocation": {
+        "latitude": null,
+        "longitude": null,
+        "address": "Unknown location"
+      },
+      "merchant": "Oiuio",
+      "amount": 1,
+      "userAssignedName": null,
+      "transactionCategoryID": 2
+    },
+    {
+      "id": 251001,
+      "date": "2025.10.17",
+      "time": "21:23",
+      "geolocation": {
+        "latitude": null,
+        "longitude": null,
+        "address": "Unknown location"
+      },
+      "merchant": "55555",
+      "amount": -77000,
+      "userAssignedName": "5555",
+      "transactionCategoryID": 23
+    },
+    {
+      "id": 251002,
+      "date": "2025.10.18",
+      "time": "21:28",
+      "geolocation": {
+        "latitude": null,
+        "longitude": null,
+        "address": "Unknown location"
+      },
+      "merchant": "4444",
+      "amount": -44000,
+      "userAssignedName": null,
+      "transactionCategoryID": 23
+    },
+    {
+      "id": 250920,
+      "date": "2025.09.20",
+      "time": "7:36",
+      "geolocation": {
+        "latitude": null,
+        "longitude": null,
+        "address": "Unknown location"
+      },
+      "merchant": "Qq",
+      "amount": -1,
+      "userAssignedName": null,
+      "transactionCategoryID": 1
+    },
+    {
+      "id": 250701,
+      "date": "2025.07.19",
+      "time": "8:08",
+      "geolocation": {
+        "latitude": null,
+        "longitude": null,
+        "address": "Unknown location"
+      },
+      "merchant": "Hhj",
+      "amount": 800000,
+      "userAssignedName": null,
+      "transactionCategoryID": 4
+    },
+    {
+      "id": 250601,
+      "date": "2025.06.19",
+      "time": "13:38",
+      "geolocation": {
+        "latitude": null,
+        "longitude": null,
+        "address": "Unknown location"
+      },
+      "merchant": "Oiuio",
+      "amount": 1,
+      "userAssignedName": null,
+      "transactionCategoryID": 2
+    },
+    {
+      "id": 250921,
+      "date": "2025.09.20",
+      "time": "15:40",
+      "geolocation": {
+        "latitude": null,
+        "longitude": null,
+        "address": "Unknown location"
+      },
+      "merchant": "Elelmiszer",
+      "amount": -500,
+      "userAssignedName": null,
+      "transactionCategoryID": 1
+    },
+    {
+      "id": 250922,
+      "date": "2025.09.20",
+      "time": "16:28",
+      "geolocation": {
+        "latitude": null,
+        "longitude": null,
+        "address": "Unknown location"
+      },
+      "merchant": "Rrewq",
+      "amount": -250000,
+      "userAssignedName": null,
+      "transactionCategoryID": 1
+    },
+    {
+      "id": 250602,
+      "date": "2025.06.20",
+      "time": "17:39",
+      "geolocation": {
+        "latitude": null,
+        "longitude": null,
+        "address": "Unknown location"
+      },
+      "merchant": "Ttt",
+      "amount": 500000,
+      "userAssignedName": null,
+      "transactionCategoryID": 18
+    },
+    {
+      "id": 250924,
+      "date": "2025.09.20",
+      "time": "15:33:00",
+      "geolocation": "Budapest",
+      "merchant": "Test Market",
+      "amount": -15000,
+      "userAssignedName": "Test budget trigger",
+      "transactionCategoryID": 1
+    },
+    {
+      "id": 250925,
+      "date": "2025.09.20",
+      "time": "15:41:00",
+      "geolocation": "Budapest",
+      "merchant": "New Test Market",
+      "amount": -5000,
+      "userAssignedName": "Test notification trigger",
+      "transactionCategoryID": 1
+    },
+    {
+      "id": 250926,
+      "date": "2025.09.20",
+      "time": "15:42:00",
+      "geolocation": "Budapest",
+      "merchant": "Entertainment Place",
+      "amount": -27000,
+      "userAssignedName": "Test budget limit trigger",
+      "transactionCategoryID": 2
+    },
+    {
+      "id": 250927,
+      "date": "2025.09.20",
+      "time": "15:51:00",
+      "geolocation": "Budapest",
+      "merchant": "New Entertainment Store",
+      "amount": -3000,
+      "userAssignedName": "Test new alert trigger",
+      "transactionCategoryID": 2
+    },
+    {
+      "id": 250928,
+      "date": "2025.09.20",
+      "time": "16:01:00",
+      "geolocation": "Budapest",
+      "merchant": "Test Bg Store",
+      "amount": -200,
+      "userAssignedName": "Test Bg budget limit trigger",
+      "transactionCategoryID": 6
+    },
+    {
+      "id": 250929,
+      "date": "2025.09.20",
+      "time": "16:05:00",
+      "geolocation": "Budapest",
+      "merchant": "New Bg Test Store",
+      "amount": -50,
+      "userAssignedName": "Final test for Bg budget alert",
+      "transactionCategoryID": 6
+    }
+  ]
+}

@@ -1,0 +1,71 @@
+{
+  "categories": [
+    {
+      "transactionCategoryID": 1,
+      "name": "Élelmiszer3",
+      "type": "kiadás",
+      "backgroundColor": "#14b8a6",
+      "icon": "briefcase-outline",
+      "notification": null
+    },
+    {
+      "transactionCategoryID": 2,
+      "name": "Szoker",
+      "type": "income",
+      "backgroundColor": "#14b8a6",
+      "icon": "flag-outline",
+      "notification": null,
+      "id": 2,
+      "color": "#14b8a6"
+    },
+    {
+      "transactionCategoryID": 3,
+      "name": "Utazás",
+      "type": "kiadás",
+      "backgroundColor": "#8b5cf6",
+      "icon": "car",
+      "notification": null
+    },
+    {
+      "transactionCategoryID": 4,
+      "name": "Fizetés",
+      "type": "bevétel",
+      "backgroundColor": "#fb7185",
+      "icon": "camera-outline",
+      "notification": null
+    },
+    {
+      "transactionCategoryID": 6,
+      "name": "Bg",
+      "type": "kiadás",
+      "backgroundColor": "#f472b6",
+      "icon": "cart",
+      "notification": null
+    },
+    {
+      "transactionCategoryID": 7,
+      "name": "V",
+      "type": "kiadás",
+      "backgroundColor": "#22c55e",
+      "icon": "cart",
+      "notification": null
+    },
+    {
+      "transactionCategoryID": 8,
+      "name": "Gh",
+      "type": "kiadás",
+      "backgroundColor": "#64748b",
+      "icon": "cart",
+      "notification": null
+    },
+    {
+      "transactionCategoryID": 11,
+      "name": "Gggg",
+      "type": "kiadás",
+      "backgroundColor": "#84cc16",
+      "icon": "cart",
+      "notification": null
+    }
+  ],
+  "nextTCID": 15
+}

@@ -1,0 +1,12 @@
+
+> expt2@1.0.0 start
+> expo start --clear
+
+Starting project at /data/data/com.termux/files/home/androidapps/expt2
+Starting Metro Bundler
+warning: Bundler cache is empty, rebuilding (this may take a minute)
+The following packages should be updated for best compatibility with the installed expo version:
+  react-native@0.79.6 - expected version: 0.79.5
+Your project may not work correctly until you install the expected versions of the packages.
+Waiting on http://localhost:8081
+Logs for your project will appear below.

@@ -1,0 +1,14 @@
+{
+  "logs": [
+    {
+      "id": 250912,
+      "date": "2025.09.10",
+      "time": "15:30:00",
+      "geolocation": "Online",
+      "merchant": "Freelancer Projekt",
+      "amount": 6000,
+      "userAssignedName": "Hgg",
+      "transactionCategoryID": 4
+    }
+  ]
+}

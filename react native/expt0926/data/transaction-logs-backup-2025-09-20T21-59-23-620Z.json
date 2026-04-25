@@ -1,0 +1,224 @@
+{
+  "logs": [
+    {
+      "id": 250912,
+      "date": "2025.09.10",
+      "time": "15:30:00",
+      "geolocation": "Online",
+      "merchant": "Freelancer Projekt",
+      "amount": 80000,
+      "userAssignedName": "Hhj",
+      "transactionCategoryID": 4
+    },
+    {
+      "id": 250903,
+      "date": "2025.09.16",
+      "time": "19:54",
+      "geolocation": {
+        "latitude": null,
+        "longitude": null,
+        "address": "Unknown location"
+      },
+      "merchant": "Qq",
+      "amount": -1,
+      "userAssignedName": null,
+      "transactionCategoryID": 1
+    },
+    {
+      "id": 250904,
+      "date": "2025.09.16",
+      "time": "21:36",
+      "geolocation": {
+        "latitude": null,
+        "longitude": null,
+        "address": "Unknown location"
+      },
+      "merchant": "Zzrr",
+      "amount": -665,
+      "userAssignedName": "Zzrrttui",
+      "transactionCategoryID": 6
+    },
+    {
+      "id": 250905,
+      "date": "2025.09.16",
+      "time": "21:36",
+      "geolocation": {
+        "latitude": null,
+        "longitude": null,
+        "address": "Unknown location"
+      },
+      "merchant": "Zzrr",
+      "amount": -22,
+      "userAssignedName": "Zzrrttui",
+      "transactionCategoryID": 6
+    },
+    {
+      "id": 250801,
+      "date": "2025.08.16",
+      "time": "22:11",
+      "geolocation": {
+        "latitude": null,
+        "longitude": null,
+        "address": "Unknown location"
+      },
+      "merchant": "Rrrr",
+      "amount": 5000000,
+      "userAssignedName": null,
+      "transactionCategoryID": 2
+    },
+    {
+      "id": 250802,
+      "date": "2025.08.16",
+      "time": "22:21",
+      "geolocation": {
+        "latitude": null,
+        "longitude": null,
+        "address": "Unknown location"
+      },
+      "merchant": "Wwwww",
+      "amount": -255,
+      "userAssignedName": null,
+      "transactionCategoryID": 1
+    },
+    {
+      "id": 250913,
+      "date": "2025.09.17",
+      "time": "7:08",
+      "geolocation": {
+        "latitude": null,
+        "longitude": null,
+        "address": "Unknown location"
+      },
+      "merchant": "Ttrrrzzz",
+      "amount": -99,
+      "userAssignedName": null,
+      "transactionCategoryID": 1
+    },
+    {
+      "id": 250914,
+      "date": "2025.09.18",
+      "time": "16:54",
+      "geolocation": {
+        "latitude": null,
+        "longitude": null,
+        "address": "Unknown location"
+      },
+      "merchant": "4444",
+      "amount": -4444,
+      "userAssignedName": null,
+      "transactionCategoryID": 22
+    },
+    {
+      "id": 250915,
+      "date": "2025.09.18",
+      "time": "16:55",
+      "geolocation": {
+        "latitude": null,
+        "longitude": null,
+        "address": "Unknown location"
+      },
+      "merchant": "5555",
+      "amount": -5555,
+      "userAssignedName": "5555",
+      "transactionCategoryID": 23
+    },
+    {
+      "id": 250918,
+      "date": "2025.09.18",
+      "time": "17:11",
+      "geolocation": {
+        "latitude": null,
+        "longitude": null,
+        "address": "Unknown location"
+      },
+      "merchant": "55555",
+      "amount": -335,
+      "userAssignedName": "5555",
+      "transactionCategoryID": 23
+    },
+    {
+      "id": 250919,
+      "date": "2025.09.18",
+      "time": "17:24",
+      "geolocation": {
+        "latitude": null,
+        "longitude": null,
+        "address": "Unknown location"
+      },
+      "merchant": "Oiuio",
+      "amount": 1,
+      "userAssignedName": null,
+      "transactionCategoryID": 2
+    },
+    {
+      "id": 251001,
+      "date": "2025.10.17",
+      "time": "21:23",
+      "geolocation": {
+        "latitude": null,
+        "longitude": null,
+        "address": "Unknown location"
+      },
+      "merchant": "55555",
+      "amount": -77000,
+      "userAssignedName": "5555",
+      "transactionCategoryID": 23
+    },
+    {
+      "id": 251002,
+      "date": "2025.10.18",
+      "time": "21:28",
+      "geolocation": {
+        "latitude": null,
+        "longitude": null,
+        "address": "Unknown location"
+      },
+      "merchant": "4444",
+      "amount": -44000,
+      "userAssignedName": null,
+      "transactionCategoryID": 23
+    },
+    {
+      "id": 250701,
+      "date": "2025.07.19",
+      "time": "8:08",
+      "geolocation": {
+        "latitude": null,
+        "longitude": null,
+        "address": "Unknown location"
+      },
+      "merchant": "Hhj",
+      "amount": 800000,
+      "userAssignedName": null,
+      "transactionCategoryID": 4
+    },
+    {
+      "id": 250601,
+      "date": "2025.06.19",
+      "time": "13:38",
+      "geolocation": {
+        "latitude": null,
+        "longitude": null,
+        "address": "Unknown location"
+      },
+      "merchant": "Oiuio",
+      "amount": 1,
+      "userAssignedName": null,
+      "transactionCategoryID": 2
+    },
+    {
+      "id": 250602,
+      "date": "2025.06.20",
+      "time": "17:39",
+      "geolocation": {
+        "latitude": null,
+        "longitude": null,
+        "address": "Unknown location"
+      },
+      "merchant": "Ttt",
+      "amount": 500000,
+      "userAssignedName": null,
+      "transactionCategoryID": 18
+    }
+  ]
+}

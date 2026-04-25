@@ -1,0 +1,33 @@
+{
+  "categories": [
+    {
+      "transactionCategoryID": 1,
+      "name": "Test Category",
+      "type": "kiadás",
+      "colorSlot": 0,
+      "iconSlot": 0,
+      "backgroundColor": "#ef4444",
+      "icon": "./assets/broccoli.png",
+      "notification": null,
+      "hasLimit": false,
+      "limitAmount": 0,
+      "alertActive": false,
+      "isCustomIcon": true,
+      "originalIcon": null
+    },
+    {
+      "transactionCategoryID": 2,
+      "name": "Test Category 3",
+      "type": "kiadás",
+      "colorSlot": 4,
+      "iconSlot": 0,
+      "backgroundColor": "#ea580c",
+      "icon": null,
+      "notification": null,
+      "hasLimit": false,
+      "limitAmount": 0,
+      "alertActive": false
+    }
+  ],
+  "nextTCID": 3
+}

@@ -1,0 +1,30 @@
+{
+  "0": {
+    "iconId": "br",
+    "colorSlot": 4
+  },
+  "1": {
+    "iconId": "ic",
+    "colorSlot": 4
+  },
+  "2": {
+    "iconId": "mu",
+    "colorSlot": 4
+  },
+  "3": {
+    "iconId": "pi",
+    "colorSlot": 4
+  },
+  "4": {
+    "iconId": "gp",
+    "colorSlot": 4
+  },
+  "9": {
+    "iconId": "fr",
+    "colorSlot": 4
+  },
+  "17": {
+    "iconId": "ha",
+    "colorSlot": 4
+  }
+}

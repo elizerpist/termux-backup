@@ -1,0 +1,33 @@
+{
+  "categories": [
+    {
+      "transactionCategoryID": 5,
+      "name": "Rr",
+      "type": "bevétel",
+      "colorSlot": 15,
+      "iconSlot": 20,
+      "backgroundColor": "#3b82f6",
+      "icon": "./assets/mushroom.png",
+      "notification": null,
+      "hasLimit": false,
+      "limitAmount": 0,
+      "alertActive": false,
+      "isCustomIcon": true,
+      "originalIcon": null
+    },
+    {
+      "transactionCategoryID": 6,
+      "name": "Q",
+      "type": "kiadás",
+      "colorSlot": 1,
+      "iconSlot": 0,
+      "backgroundColor": "#dc2626",
+      "icon": null,
+      "notification": null,
+      "hasLimit": false,
+      "limitAmount": 0,
+      "alertActive": false
+    }
+  ],
+  "nextTCID": 7
+}

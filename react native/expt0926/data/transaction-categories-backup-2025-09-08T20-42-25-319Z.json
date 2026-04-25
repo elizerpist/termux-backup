@@ -1,0 +1,45 @@
+{
+  "categories": [
+    {
+      "transactionCategoryID": 1,
+      "name": "Élelmiszer",
+      "type": "kiadás",
+      "backgroundColor": "#f59e0b",
+      "icon": "restaurant",
+      "notification": null
+    },
+    {
+      "transactionCategoryID": 2,
+      "name": "Szórakozás",
+      "type": "kiadás",
+      "backgroundColor": "#ec4899",
+      "icon": "musical-notes",
+      "notification": null
+    },
+    {
+      "transactionCategoryID": 3,
+      "name": "Utazás",
+      "type": "kiadás",
+      "backgroundColor": "#8b5cf6",
+      "icon": "car",
+      "notification": null
+    },
+    {
+      "transactionCategoryID": 4,
+      "name": "Fizetés",
+      "type": "bevétel",
+      "backgroundColor": "#22c55e",
+      "icon": "card",
+      "notification": null
+    },
+    {
+      "transactionCategoryID": 5,
+      "name": "Freelance",
+      "type": "bevétel",
+      "backgroundColor": "#06b6d4",
+      "icon": "laptop",
+      "notification": null
+    }
+  ],
+  "nextTCID": 6
+}

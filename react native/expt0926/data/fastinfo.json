@@ -1,0 +1,46 @@
+{
+  "pill1": {
+    "id": "trend",
+    "icon": "stats-chart-outline",
+    "label": "Trend",
+    "value": "+12%",
+    "type": "box"
+  },
+  "pill2": {
+    "id": "atlag_napi",
+    "icon": "bar-chart-outline",
+    "label": "Átlag/nap",
+    "value": "12,340 Ft",
+    "type": "box"
+  },
+  "pill3": {
+    "id": "havi_limit",
+    "icon": "flag-outline",
+    "label": "Havi limit",
+    "value": "180k / 200k",
+    "progress": 0.9,
+    "type": "box"
+  },
+  "box1": {
+    "id": "megtakaritas",
+    "icon": "diamond-outline",
+    "label": "Megtakarítás",
+    "value": "156,780 Ft",
+    "type": "pill"
+  },
+  "box2": {
+    "id": "mai_nap",
+    "icon": "calendar-outline",
+    "label": "Mai nap",
+    "value": "2 db",
+    "extra": "-4,500 Ft",
+    "type": "box"
+  },
+  "box3": {
+    "id": "kategoriak",
+    "icon": "pricetag-outline",
+    "label": "Kategóriák",
+    "value": "8 db",
+    "type": "box"
+  }
+}

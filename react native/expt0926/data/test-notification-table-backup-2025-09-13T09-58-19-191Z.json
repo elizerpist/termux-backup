@@ -1,0 +1,36 @@
+{
+  "testNotifications": [
+    {
+      "testId": 2,
+      "testNotificationId": "test_20250913_002",
+      "timestamp": "2025-09-13T09:58:17.101Z",
+      "source": "Test Notification",
+      "rawMessage": "Új teszt push üzenet éppen most küldve - 2025.09.13 10:58",
+      "originalNotificationId": "pn_20250913_005",
+      "testStatus": "logged",
+      "processedAt": "2025-09-13T09:58:19.185Z",
+      "selectedApp": "Test Notification",
+      "metadata": {
+        "loggedBy": "test-notification-monitor",
+        "loggedAt": "2025-09-13T09:58:19.185Z"
+      }
+    },
+    {
+      "testId": 1,
+      "testNotificationId": "test_20250913_001",
+      "timestamp": "2025-09-13T09:42:58.668Z",
+      "source": "Test Notification",
+      "rawMessage": "Test push notification from Test Notification app - Bank transaction: -5000 HUF, Test Merchant, 2025.09.13 09:45",
+      "originalNotificationId": "pn_20250913_004",
+      "testStatus": "logged",
+      "processedAt": "2025-09-13T09:43:03.538Z",
+      "selectedApp": "Test Notification",
+      "metadata": {
+        "loggedBy": "test-notification-monitor",
+        "loggedAt": "2025-09-13T09:43:03.538Z"
+      }
+    }
+  ],
+  "nextTestId": 3,
+  "selectedApp": "Test Notification"
+}

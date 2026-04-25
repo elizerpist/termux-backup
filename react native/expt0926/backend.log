@@ -1,0 +1,49 @@
+🔄 Repeatable expenses router loaded: function
+🔄 Repeatable expenses router mounted at /api/repeatable-expenses
+📂 Transaction Categories loaded: 12 categories
+🔢 Next TCID: 26
+📂 Transaction Logs loaded: 19 logs
+📂 Budgets loaded: 2 budgets, 2 alerts
+📅 Loaded 7 monthly budget entries
+📂 Push Notifications loaded: 5 notifications
+📂 User Preferences loaded successfully
+📂 Search History loaded: 3 searches, 41 frequent merchants
+📊 FastInfo data loaded successfully
+📋 Test Notification Table loaded: 2 test notifications, selected app: Notification Test
+📊 Budget limit notifications loaded: 5
+📊 Recurring transaction notifications loaded: 3
+🚀 All data stores initialized successfully!
+🚀 New Expense Tracker Backend running at http://0.0.0.0:3001
+💾 Persistent storage enabled with new schema
+📊 Transaction Categories: 12
+📋 Transaction Logs: 19
+💰 Budgets: 2
+📅 Monthly Budgets: 7 entries
+📱 Notifications: 5
+⚙️ User Preferences: Loaded
+🔍 Search History: 3 entries
+📊 FastInfo Configuration: Loaded
+🧪 Test Notification Table: 2 test notifications, selected app: Notification Test
+🔍 Notification Monitoring Service: Ready
+🚀 Starting notification monitoring for: Notification Test
+🚀 Auto-started monitoring for: Notification Test
+🔄 Startup backup created: 2025-09-20T14-01-24-317Z
+📊 Logging budget limit notification: {
+  categoryId: 1,
+  categoryName: 'Test',
+  limitAmount: 100,
+  currentAmount: 150
+}
+❌ Error logging budget limit notification: TypeError: budgetLimitNotificationStore.logNotification is not a function
+    at /data/data/com.termux/files/home/androidapps/expt2/simple-backend.js:1841:55
+    at Layer.handleRequest (/data/data/com.termux/files/home/androidapps/expt2/node_modules/router/lib/layer.js:152:17)
+    at next (/data/data/com.termux/files/home/androidapps/expt2/node_modules/router/lib/route.js:157:13)
+    at Route.dispatch (/data/data/com.termux/files/home/androidapps/expt2/node_modules/router/lib/route.js:117:3)
+    at handle (/data/data/com.termux/files/home/androidapps/expt2/node_modules/router/index.js:435:11)
+    at Layer.handleRequest (/data/data/com.termux/files/home/androidapps/expt2/node_modules/router/lib/layer.js:152:17)
+    at /data/data/com.termux/files/home/androidapps/expt2/node_modules/router/index.js:295:15
+    at processParams (/data/data/com.termux/files/home/androidapps/expt2/node_modules/router/index.js:582:12)
+    at next (/data/data/com.termux/files/home/androidapps/expt2/node_modules/router/index.js:291:5)
+    at /data/data/com.termux/files/home/androidapps/expt2/node_modules/body-parser/lib/read.js:132:5
+
+💤 Shutting down server gracefully...

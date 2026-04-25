@@ -1,0 +1,37 @@
+🔄 Repeatable expenses router loaded: function
+🔄 Repeatable expenses router mounted at /api/repeatable-expenses
+📂 Transaction Categories loaded: 12 categories
+🔢 Next TCID: 26
+📂 Transaction Logs loaded: 20 logs
+📂 Budgets loaded: 2 budgets, 2 alerts
+📅 Loaded 8 monthly budget entries
+📂 Push Notifications loaded: 5 notifications
+📂 User Preferences loaded successfully
+📂 Search History loaded: 3 searches, 42 frequent merchants
+📊 FastInfo data loaded successfully
+📋 Test Notification Table loaded: 2 test notifications, selected app: Notification Test
+📊 Budget limit notifications loaded: 7
+📊 Recurring transaction notifications loaded: 3
+📊 Loaded 1 monthly limits
+🎨 Theme settings loaded: {
+  mode: 'light',
+  primaryColor: '#3b82f6',
+  accentColor: '#10b981',
+  cardColor: 'lightgray'
+}
+🚀 All data stores initialized successfully!
+🚀 New Expense Tracker Backend running at http://0.0.0.0:3001
+💾 Persistent storage enabled with new schema
+📊 Transaction Categories: 12
+📋 Transaction Logs: 20
+💰 Budgets: 2
+📅 Monthly Budgets: 8 entries
+📱 Notifications: 5
+⚙️ User Preferences: Loaded
+🔍 Search History: 3 entries
+📊 FastInfo Configuration: Loaded
+🧪 Test Notification Table: 2 test notifications, selected app: Notification Test
+🔍 Notification Monitoring Service: Ready
+🚀 Starting notification monitoring for: Notification Test
+🚀 Auto-started monitoring for: Notification Test
+🔄 Startup backup created: 2025-09-20T15-09-43-004Z

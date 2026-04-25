@@ -1,0 +1,21 @@
+{
+  "testNotifications": [
+    {
+      "testId": 1,
+      "testNotificationId": "test_20250913_001",
+      "timestamp": "2025-09-13T09:42:58.668Z",
+      "source": "Test Notification",
+      "rawMessage": "Test push notification from Test Notification app - Bank transaction: -5000 HUF, Test Merchant, 2025.09.13 09:45",
+      "originalNotificationId": "pn_20250913_004",
+      "testStatus": "logged",
+      "processedAt": "2025-09-13T09:43:03.538Z",
+      "selectedApp": "Test Notification",
+      "metadata": {
+        "loggedBy": "test-notification-monitor",
+        "loggedAt": "2025-09-13T09:43:03.538Z"
+      }
+    }
+  ],
+  "nextTestId": 2,
+  "selectedApp": "Test Notification"
+}

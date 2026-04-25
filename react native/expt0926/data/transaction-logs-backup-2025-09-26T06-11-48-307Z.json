@@ -1,0 +1,194 @@
+{
+  "logs": [
+    {
+      "id": 250901,
+      "date": "2025.09.24",
+      "time": "20:31",
+      "geolocation": {
+        "latitude": null,
+        "longitude": null,
+        "address": "Unknown location"
+      },
+      "merchant": "Tt",
+      "amount": -66,
+      "userAssignedName": null,
+      "transactionCategoryID": 9
+    },
+    {
+      "id": 250902,
+      "date": "2025.09.24",
+      "time": "20:51",
+      "geolocation": {
+        "latitude": null,
+        "longitude": null,
+        "address": "Unknown location"
+      },
+      "merchant": "Ttqq",
+      "amount": -22,
+      "userAssignedName": null,
+      "transactionCategoryID": 6
+    },
+    {
+      "id": 250903,
+      "date": "2025.09.24",
+      "time": "21:14",
+      "geolocation": {
+        "latitude": null,
+        "longitude": null,
+        "address": "Unknown location"
+      },
+      "merchant": "Tt",
+      "amount": -65,
+      "userAssignedName": null,
+      "transactionCategoryID": 9
+    },
+    {
+      "id": 250904,
+      "date": "2025.09.24",
+      "time": "21:18",
+      "geolocation": {
+        "latitude": null,
+        "longitude": null,
+        "address": "Unknown location"
+      },
+      "merchant": "Uu",
+      "amount": -55,
+      "userAssignedName": null,
+      "transactionCategoryID": 10
+    },
+    {
+      "id": 250905,
+      "date": "2025.09.24",
+      "time": "21:56",
+      "geolocation": {
+        "latitude": null,
+        "longitude": null,
+        "address": "Unknown location"
+      },
+      "merchant": "Rrteeaawwq",
+      "amount": 5555,
+      "userAssignedName": "Gguu",
+      "transactionCategoryID": 5
+    },
+    {
+      "id": 250906,
+      "date": "2025.09.24",
+      "time": "22:39",
+      "geolocation": {
+        "latitude": null,
+        "longitude": null,
+        "address": "Unknown location"
+      },
+      "merchant": "Errr",
+      "amount": -6513,
+      "userAssignedName": null,
+      "transactionCategoryID": 7
+    },
+    {
+      "id": 250907,
+      "date": "2025.09.25",
+      "time": "5:29",
+      "geolocation": {
+        "latitude": null,
+        "longitude": null,
+        "address": "Unknown location"
+      },
+      "merchant": "Zzz",
+      "amount": -6555,
+      "userAssignedName": "Rrr",
+      "transactionCategoryID": 6,
+      "transactionID": "TID250907",
+      "description": "Rrr",
+      "yearMonth": "2509",
+      "type": "expense"
+    },
+    {
+      "id": 250908,
+      "date": "2025.09.25",
+      "time": "5:29",
+      "geolocation": {
+        "latitude": null,
+        "longitude": null,
+        "address": "Unknown location"
+      },
+      "merchant": "Zzz",
+      "amount": -6580,
+      "userAssignedName": "Rrr",
+      "transactionCategoryID": 6,
+      "transactionID": "TID250908",
+      "description": "Rrr",
+      "yearMonth": "2509",
+      "type": "expense"
+    },
+    {
+      "id": 250909,
+      "date": "2025.09.25",
+      "time": "20:30:00",
+      "geolocation": {
+        "latitude": null,
+        "longitude": null,
+        "address": "Unknown location"
+      },
+      "merchant": "Test Store",
+      "amount": -505,
+      "userAssignedName": null,
+      "transactionCategoryID": 6
+    },
+    {
+      "id": 250910,
+      "date": "2025.09.26",
+      "time": "7:03",
+      "geolocation": {
+        "latitude": null,
+        "longitude": null,
+        "address": "Unknown location"
+      },
+      "merchant": "Ii",
+      "amount": 55,
+      "userAssignedName": null,
+      "transactionCategoryID": 5
+    },
+    {
+      "id": 250911,
+      "date": "2025.09.26",
+      "time": "7:16",
+      "geolocation": {
+        "latitude": null,
+        "longitude": null,
+        "address": "Unknown location"
+      },
+      "merchant": "Gg",
+      "amount": -55,
+      "userAssignedName": null,
+      "transactionCategoryID": 7
+    },
+    {
+      "id": 250912,
+      "date": "2025.09.26",
+      "time": "8:00",
+      "geolocation": {
+        "latitude": null,
+        "longitude": null,
+        "address": "Unknown location"
+      },
+      "merchant": "Tt",
+      "amount": -2,
+      "userAssignedName": null,
+      "transactionCategoryID": 13
+    },
+    {
+      "id": 250913,
+      "date": "2025.09.26",
+      "time": "8:00",
+      "geolocation": {
+        "latitude": null,
+        "longitude": null,
+        "address": "Unknown location"
+      },
+      "merchant": "Gf",
+      "amount": -2,
+      "userAssignedName": null,
+      "transactionCategoryID": 13
+    }
+  ]
+}

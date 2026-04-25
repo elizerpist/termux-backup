@@ -1,0 +1,65 @@
+{
+  "categories": [
+    {
+      "transactionCategoryID": 1,
+      "name": "Test Category",
+      "type": "kiadás",
+      "colorSlot": 0,
+      "iconSlot": 0,
+      "backgroundColor": "#ef4444",
+      "icon": "./assets/broccoli.png",
+      "notification": null,
+      "hasLimit": false,
+      "limitAmount": 0,
+      "alertActive": false,
+      "isCustomIcon": true,
+      "originalIcon": null
+    },
+    {
+      "transactionCategoryID": 2,
+      "name": "Test Category 3",
+      "type": "kiadás",
+      "colorSlot": 4,
+      "iconSlot": 2,
+      "backgroundColor": "#ea580c",
+      "icon": "./assets/mushroom.png",
+      "notification": null,
+      "hasLimit": false,
+      "limitAmount": 0,
+      "alertActive": false,
+      "isCustomIcon": true,
+      "originalIcon": null
+    },
+    {
+      "transactionCategoryID": 3,
+      "name": "Gg",
+      "type": "kiadás",
+      "colorSlot": 11,
+      "iconSlot": 1,
+      "backgroundColor": "#15803d",
+      "icon": "./assets/hamburger.png",
+      "notification": null,
+      "hasLimit": false,
+      "limitAmount": 0,
+      "alertActive": false,
+      "isCustomIcon": true,
+      "originalIcon": null
+    },
+    {
+      "transactionCategoryID": 5,
+      "name": "Rr",
+      "type": "bevétel",
+      "colorSlot": 15,
+      "iconSlot": 20,
+      "backgroundColor": "#3b82f6",
+      "icon": "./assets/mushroom.png",
+      "notification": null,
+      "hasLimit": false,
+      "limitAmount": 0,
+      "alertActive": false,
+      "isCustomIcon": true,
+      "originalIcon": null
+    }
+  ],
+  "nextTCID": 6
+}

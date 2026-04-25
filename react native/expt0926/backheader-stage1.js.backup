@@ -1,0 +1,1007 @@
+import React, { useState, useEffect, useRef, useMemo } from 'react';
+import { View, Text, TouchableOpacity, Dimensions, Animated, PanResponder } from 'react-native';
+import { Ionicons } from '@expo/vector-icons';
+import { BellIcon } from './BellIcon';
+import NewApiService from './newApiService';
+import BudgetPicker from './budgetpicker';
+
+const { height: screenHeight } = Dimensions.get('window');
+
+// Stage 1 specific theme and design constants
+export const stage1Theme = {
+  colors: {
+    primary: '#06b6d4',
+    white: '#ffffff',
+    gray50: '#f8fafc',
+    gray100: '#f1f5f9',
+    gray200: '#e2e8f0',
+    gray500: '#64748b',
+    gray600: '#475569',
+    gray800: '#1e293b',
+    pink: '#f472b6',
+  },
+  spacing: {
+    sm: 8,
+    base: 16,
+    lg: 20,
+    containerPadding: 20,
+  },
+  borderRadius: {
+    sm: 8,
+    lg: 20,
+    xl: 24,
+    chip: 20,
+    headerCard: 30,
+  },
+  dimensions: {
+    // Header card dimensions - FIXED position in Stage 1
+    headerCardHeight: 120, // Same height as Stage0 header card
+    headerTranslateY: 0, // Stage1 should be visible at normal position
+    
+    // Gray zone dimensions - FIXED in Stage 1
+    grayZoneHeight: 120, // Same height as header card
+    grayZoneTop: 120, // Position below header
+    
+    // Return button position - FIXED in Stage 1
+    returnButtonBottom: 40,
+    returnButtonSize: 40,
+  },
+  animations: {
+    // NO animations in Stage 1 - everything is FIXED
+    transitionDuration: 0, // No animations
+  }
+};
+
+export const BackHeaderStage1 = (props = {}) => {
+  const {
+    stage1Visible = true, // Stage1 visibility state for animation
+    onStageTransition = () => {},
+    onStage2Open = () => {},
+    onCloseToStage0 = () => {}, // New callback for closing both stages
+    stage2Visible = false,
+    stage2SwipeValue = 0,
+    resetAnimations = false, // New prop to trigger animation reset
+    style = {},
+    children = null,
+    currentTab = 'main',
+    switchTab = () => {},
+    floatingContentIndex = 0,
+    setFloatingContentIndex = () => {},
+    turquoiseButtonAnimation = new Animated.Value(0) // Animation value from turquoise button swipe
+  } = props;
+  
+  // Stage2 local swipe animation state for mini-stretch effect
+  const [stage2StretchAnimation] = useState(new Animated.Value(0));
+  
+  // Use ref to track stage2Visible for PanResponder
+  const stage2VisibleRef = useRef(stage2Visible);
+  useEffect(() => {
+    stage2VisibleRef.current = stage2Visible;
+  }, [stage2Visible]);
+  
+  // Animate header when Stage1 mounts (component becomes visible)
+  useEffect(() => {
+    console.log('🎬 Stage1 header animation trigger on mount');
+    // Animate header up from 200 to 40 (160px movement) when component mounts
+    Animated.timing(headerAnimation, {
+      toValue: 40,
+      duration: 300,
+      useNativeDriver: false,
+    }).start();
+    
+    // Cleanup: animate back on unmount
+    return () => {
+      console.log('🎬 Stage1 header animation cleanup on unmount');
+      Animated.timing(headerAnimation, {
+        toValue: 200,
+        duration: 300,
+        useNativeDriver: false,
+      }).start();
+    };
+  }, []); // Empty dependency array - runs only on mount/unmount
+
+  // Reset animations when component unmounts or stage2 changes
+  useEffect(() => {
+    console.log('🔄 Stage2 visibility changed to:', stage2Visible);
+    if (!stage2Visible) {
+      // Reset Stage2 stretch animation when Stage2 is not visible
+      console.log('🔄 Resetting stage2StretchAnimation to 0 (stage2 hidden)');
+      stage2StretchAnimation.setValue(0);
+    } else {
+      // Also reset when Stage2 becomes visible to ensure clean state
+      console.log('🔄 Resetting stage2StretchAnimation to 0 (stage2 visible)');
+      stage2StretchAnimation.setValue(0);
+    }
+  }, [stage2Visible]);
+  
+  // Cleanup animations when component unmounts
+  useEffect(() => {
+    return () => {
+      // Reset all animations on unmount to prevent errors
+      stage2StretchAnimation.setValue(0);
+      greyAreaStretch.setValue(0);
+      swipeAnimation.setValue(0);
+    };
+  }, []);
+  
+  // Utility function for formatting currency
+  const formatCurrency = (amount) => {
+    if (amount === undefined || amount === null) return '0 Ft';
+    const numericAmount = Number(amount);
+    if (isNaN(numericAmount)) return '0 Ft';
+    return numericAmount.toLocaleString('hu-HU') + ' Ft';
+  };
+
+  // Floating budget bar state
+  const [budgetAnimation] = useState(new Animated.Value(0));
+  
+  // Swipe down gesture and animation states
+  const [swipeAnimation] = useState(new Animated.Value(0));
+  const [greyAreaStretch] = useState(new Animated.Value(0));
+  
+  // Stage1 header animation state
+  const [headerAnimation] = useState(new Animated.Value(200)); // Start at 200, animate to 40
+  
+  // Stage2 animation states
+  const [stage2Animation] = useState(new Animated.Value(0));
+  const [stage2SwipeAnimation] = useState(new Animated.Value(0));
+  const [currentBudgetIndex, setCurrentBudgetIndex] = useState(0);
+  const [backendCategories, setBackendCategories] = useState([]);
+  const [customBudgetLimits, setCustomBudgetLimits] = useState({}); // Store custom budget limits by ID
+  
+  // BudgetPicker state
+  const [showBudgetPicker, setShowBudgetPicker] = useState(false);
+  const [selectedBudgetForEdit, setSelectedBudgetForEdit] = useState(null);
+  
+  // Alert states for notification toggle
+  const [alertStates, setAlertStates] = useState({});
+  
+  // Local category alert states for instant visual feedback
+  const [categoryAlertStates, setCategoryAlertStates] = useState({});
+  
+  // Force refresh timestamp for budget data updates
+  const [refreshTimestamp, setRefreshTimestamp] = useState(Date.now());
+  
+  // Decor regeneration key - changes each time Stage1 is opened/mounted
+  const [decorRegenerateKey] = useState(Date.now());
+  
+  // Periodic refresh to sync with backend changes (e.g., from BudgetPicker instant updates)
+  useEffect(() => {
+    const refreshInterval = setInterval(() => {
+      console.log('🔄 Periodic backend sync - refreshing data...');
+      setRefreshTimestamp(Date.now());
+    }, 2000); // Refresh every 2 seconds to catch BudgetPicker instant updates
+    
+    return () => clearInterval(refreshInterval);
+  }, []);
+  
+  // Store overview budget alert state
+  const [overviewBudgetAlert, setOverviewBudgetAlert] = useState(false);
+
+  // Load categories and overview budget from backend
+  useEffect(() => {
+    const loadData = async () => {
+      try {
+        // Load categories and overview budget in parallel
+        const [categoriesData, overviewBudgetData] = await Promise.all([
+          NewApiService.getAllCategories(),
+          fetch('http://localhost:3001/budget/overview').then(res => res.json()).catch(() => ({ limit: 0, hasLimit: false, alertActive: false }))
+        ]);
+        
+        // Flatten the grouped categories
+        const allCategories = [...categoriesData.expense, ...categoriesData.income];
+        setBackendCategories(allCategories);
+        
+        // Initialize category alert states from backend
+        const alertStatesFromBackend = {};
+        allCategories.forEach(cat => {
+          if (cat.transactionCategoryID) {
+            alertStatesFromBackend[cat.transactionCategoryID] = cat.alertActive || false;
+          }
+        });
+        setCategoryAlertStates(alertStatesFromBackend);
+        console.log('🔔 Initialized category alert states:', alertStatesFromBackend);
+        
+        // Set overview budget limit and alert state
+        if (overviewBudgetData) {
+          if (overviewBudgetData.hasLimit) {
+            setCustomBudgetLimits(prev => ({
+              ...prev,
+              'budget': overviewBudgetData.limit
+            }));
+          }
+          // Always update alert state from backend (for BudgetPicker instant updates)
+          setOverviewBudgetAlert(overviewBudgetData.alertActive || false);
+          console.log('💰 Stage1: Loaded overview budget from backend:', {
+            ...overviewBudgetData,
+            alertState: overviewBudgetData.alertActive || false
+          });
+        }
+        
+        console.log('📊 Stage1: Loaded categories for budget bars:', allCategories.length);
+        console.log('🎨 Loaded category colors:', allCategories.map(cat => ({ 
+          name: cat.name, 
+          color: cat.color, 
+          backgroundColor: cat.backgroundColor,
+          type: cat.type 
+        })));
+      } catch (error) {
+        console.error('❌ Failed to load data for Stage1:', error);
+        console.error('❌ Error details:', error.message, error.stack);
+      }
+    };
+    
+    loadData();
+  }, [refreshTimestamp]); // Add refreshTimestamp dependency to reload data when changed
+  
+  // Dynamic budget data based on expense categories from backend
+  const budgetData = React.useMemo(() => {
+    // First item is always budget overview
+    const budgetOverview = {
+      id: 'budget',
+      category: 'Költségvetés',
+      spent: 0, // TODO: Calculate from actual transactions
+      budget: customBudgetLimits['budget'] || 0, // Use custom limit or 0
+      color: stage1Theme.colors.primary,
+      icon: 'wallet-outline',
+      hasCustomBudget: !!customBudgetLimits['budget'],
+      hasLimit: !!customBudgetLimits['budget'], // Show limit format if budget is set
+      limitAmount: customBudgetLimits['budget'] || 0, // Budget limit amount
+      alertActive: overviewBudgetAlert // Use backend alert state
+    };
+    
+    // If no categories loaded yet, return default data with just the overview
+    if (!backendCategories || backendCategories.length === 0) {
+      console.log('📊 Stage1: Using default budget data (categories not loaded yet)');
+      return [budgetOverview];
+    }
+    
+    // Filter expense categories from backend data
+    const expenseCategories = backendCategories.filter(cat => cat.type === 'expense');
+    const categoryBars = expenseCategories.map(cat => {
+      const customBudget = customBudgetLimits[cat.id];
+      
+      // Direct backend values - trust what backend says
+      const backendHasLimit = cat.hasLimit === true;
+      const backendLimitAmount = cat.limitAmount || 0;
+      
+      // If backend says there's a limit, use it. Otherwise check custom budget
+      const hasLimit = backendHasLimit || (backendLimitAmount > 0);
+      const limitAmount = backendLimitAmount || customBudget || 0;
+      
+      return {
+        id: cat.id,
+        transactionCategoryID: cat.transactionCategoryID,
+        category: cat.name,
+        spent: cat.spent || 0, // Use actual spent from backend or 0
+        budget: limitAmount || 0, // Use backend limit or 0, never random
+        color: cat.color || cat.backgroundColor || '#64748b',
+        icon: cat.icon || 'help-outline',
+        hasCustomBudget: !!customBudget,
+        // Use backend data directly for display
+        hasLimit: hasLimit,
+        limitAmount: limitAmount,
+        alertActive: cat.alertActive || false
+      };
+    });
+    
+    console.log(`📊 Stage1: Generated ${categoryBars.length + 1} budget bars (1 overview + ${categoryBars.length} categories)`);
+    console.log('🎨 Budget bar colors:', categoryBars.map(bar => ({ 
+      category: bar.category, 
+      color: bar.color, 
+      hasCustomBudget: bar.hasCustomBudget 
+    })));
+    console.log('💰 Budget bar limits:', categoryBars.map((bar, index) => ({ 
+      category: bar.category, 
+      hasLimit: bar.hasLimit, 
+      limitAmount: bar.limitAmount,
+      spent: bar.spent,
+      backendLimit: expenseCategories[index]?.limitAmount,
+      backendHasLimit: expenseCategories[index]?.hasLimit
+    })));
+    return [budgetOverview, ...categoryBars];
+  }, [backendCategories, customBudgetLimits, refreshTimestamp, overviewBudgetAlert]);
+  
+  // Budget picker handlers
+  const handleBudgetTap = async (budgetItem) => {
+    console.log('🎯 Budget bar tapped:', budgetItem);
+    
+    // Fetch fresh data from backend before opening picker
+    let freshBudgetItem = { ...budgetItem };
+    
+    try {
+      if (budgetItem.id === 'budget') {
+        // Fetch overview budget data from backend
+        const overviewData = await fetch('http://localhost:3001/budget/overview')
+          .then(res => res.json())
+          .catch(() => ({ limit: 0, hasLimit: false, alertActive: false }));
+        
+        freshBudgetItem.alertActive = overviewData.alertActive || false;
+        freshBudgetItem.hasLimit = overviewData.hasLimit || false;
+        freshBudgetItem.limitAmount = overviewData.limit || 0;
+        
+        console.log('📊 Fetched fresh overview budget data:', {
+          alertActive: freshBudgetItem.alertActive,
+          hasLimit: freshBudgetItem.hasLimit,
+          limitAmount: freshBudgetItem.limitAmount
+        });
+      } else if (budgetItem.transactionCategoryID) {
+        // Fetch category data from backend
+        const categoryData = await NewApiService.getTransactionCategoryByTCID(budgetItem.transactionCategoryID);
+        
+        if (categoryData) {
+          freshBudgetItem.alertActive = categoryData.alertActive || false;
+          freshBudgetItem.hasLimit = categoryData.hasLimit || false;
+          freshBudgetItem.limitAmount = categoryData.limitAmount || 0;
+          
+          console.log('📊 Fetched fresh category data:', {
+            category: categoryData.name,
+            alertActive: freshBudgetItem.alertActive,
+            hasLimit: freshBudgetItem.hasLimit,
+            limitAmount: freshBudgetItem.limitAmount
+          });
+        }
+      }
+    } catch (error) {
+      console.error('❌ Failed to fetch fresh budget data:', error);
+      // Continue with existing data if fetch fails
+    }
+    
+    setSelectedBudgetForEdit(freshBudgetItem);
+    setShowBudgetPicker(true);
+  };
+
+  const handleBudgetSave = async (updatedBudget) => {
+    console.log('💾 Saving budget:', updatedBudget);
+    
+    // Update custom budget limits state
+    setCustomBudgetLimits(prev => ({
+      ...prev,
+      [updatedBudget.id]: updatedBudget.budget
+    }));
+    
+    // Add delay to ensure backend save completes
+    await new Promise(resolve => setTimeout(resolve, 100));
+    
+    // Reload categories to get updated backend data (including limit changes)
+    try {
+      const categoriesData = await NewApiService.getAllCategories();
+      const allCategories = [...categoriesData.expense, ...categoriesData.income];
+      setBackendCategories(allCategories);
+      console.log('🔄 Categories reloaded after budget save');
+      console.log('🔍 Reloaded category limits:', allCategories
+        .filter(cat => cat.type === 'expense')
+        .map(cat => ({ 
+          name: cat.name, 
+          hasLimit: cat.hasLimit, 
+          limitAmount: cat.limitAmount 
+        }))
+      );
+      
+      // Force refresh budget data calculation
+      setRefreshTimestamp(Date.now());
+      console.log('🔄 Forced budget data refresh triggered');
+    } catch (error) {
+      console.error('❌ Failed to reload categories after budget save:', error);
+    }
+    
+    console.log('📊 Budget limit updated:', {
+      categoryId: updatedBudget.id,
+      categoryName: updatedBudget.category,
+      newLimit: updatedBudget.budget,
+      hasLimit: updatedBudget.hasLimit,
+      alertActive: updatedBudget.alertActive
+    });
+    
+    setShowBudgetPicker(false);
+    setSelectedBudgetForEdit(null);
+  };
+
+  const handleBudgetCancel = () => {
+    console.log('❌ Budget picker cancelled');
+    setShowBudgetPicker(false);
+    setSelectedBudgetForEdit(null);
+  };
+
+  // Add touch timeout state for fallback tap detection
+  const [touchTimeout, setTouchTimeout] = useState(null);
+  
+  // Swipe down close gesture handler with improved tap detection
+  // Use useMemo to recreate when stage2Visible changes
+  const closePanResponder = useMemo(() => PanResponder.create({
+    onStartShouldSetPanResponder: (evt, gestureState) => {
+      // Always capture touch to detect both taps and swipes
+      console.log('🔵 Touch detected on close button');
+      return true;
+    },
+    onMoveShouldSetPanResponder: (evt, gestureState) => {
+      // Respond to any significant movement
+      const hasMovement = Math.abs(gestureState.dy) > 5 || Math.abs(gestureState.dx) > 5;
+      console.log('🔵 Movement detected:', { dy: gestureState.dy, dx: gestureState.dx, hasMovement });
+      return hasMovement;
+    },
+    onPanResponderGrant: (evt, gestureState) => {
+      console.log('🔵 PanResponder granted - touch accepted');
+    },
+    onPanResponderMove: (evt, gestureState) => {
+      // Only respond to downward movement, ignore upward or horizontal
+      if (gestureState.dy > 0) {
+        // Limit movement to 30px down
+        const clampedDy = Math.max(0, Math.min(30, gestureState.dy));
+        swipeAnimation.setValue(clampedDy);
+        greyAreaStretch.setValue(clampedDy);
+      }
+    },
+    onPanResponderRelease: (evt, gestureState) => {
+      // Clear any pending tap timeout
+      if (touchTimeout) {
+        clearTimeout(touchTimeout);
+        setTouchTimeout(null);
+      }
+      
+      if (gestureState.dy > 15) {
+        // If swiped down more than 15px
+        console.log('🔽 Swipe down detected, stage2Visible:', stage2VisibleRef.current, 'dy:', gestureState.dy);
+        if (stage2VisibleRef.current) {
+          // In Stage2: swipe down closes both Stage2 and Stage1 (return to Stage0)
+          console.log('🔽 Stage2 arrow swipe down - closing to Stage0');
+          console.log('🔽 onCloseToStage0 exists?', !!onCloseToStage0);
+          if (onCloseToStage0) {
+            onCloseToStage0(); // Use dedicated callback for full closure
+          } else {
+            console.error('🔽 onCloseToStage0 is not defined!');
+          }
+        } else {
+          // In Stage1: swipe down closes Stage1 only
+          console.log('🔽 Stage1 arrow swipe down - closing Stage1');
+          console.log('🔽 onStageTransition exists?', !!onStageTransition);
+          if (onStageTransition) {
+            onStageTransition();
+          } else {
+            console.error('🔽 onStageTransition is not defined!');
+          }
+        }
+      } else if (Math.abs(gestureState.dy) < 5 && Math.abs(gestureState.dx) < 5) {
+        // If minimal movement, treat as tap
+        console.log('🔵 Tap detected - triggering button action, stage2Visible:', stage2VisibleRef.current);
+        if (stage2VisibleRef.current) {
+          // In Stage2, arrow tap closes Stage2 only (return to Stage1)
+          console.log('🔵 Closing Stage2 to Stage1...');
+          if (onStageTransition) {
+            onStageTransition();
+          }
+        } else {
+          // In Stage1, arrow tap opens Stage2
+          console.log('🔵 Opening Stage2...');
+          if (onStage2Open) {
+            onStage2Open();
+          }
+        }
+      } else {
+        // If not swiped far enough, spring back to original position
+        Animated.parallel([
+          Animated.spring(swipeAnimation, {
+            toValue: 0,
+            tension: 300,
+            friction: 8,
+            useNativeDriver: true,
+          }),
+          Animated.spring(greyAreaStretch, {
+            toValue: 0,
+            tension: 300,
+            friction: 8,
+            useNativeDriver: false,
+          })
+        ]).start();
+      }
+    },
+  }), [stage2Visible, onCloseToStage0, onStageTransition, onStage2Open]); // Recreate when callbacks or stage2Visible changes
+
+  // Stage2 stretch gesture handler - similar to Stage1 but for Stage2 state
+  // Use useMemo to recreate the responder when stage2Visible changes
+  const stage2StretchResponder = useMemo(() => PanResponder.create({
+    onStartShouldSetPanResponder: (evt, gestureState) => {
+      // Only respond when in Stage2 mode and not on arrow button area
+      console.log('📊 Stage2 stretch onStart - stage2Visible:', stage2VisibleRef.current);
+      if (!stage2VisibleRef.current) {
+        console.log('📊 Stage2 stretch onStart - returning false (not visible)');
+        return false;
+      }
+      
+      // Get touch coordinates relative to container
+      const touchY = evt.nativeEvent.locationY;
+      const arrowButtonY = 739; // Arrow button position in Stage2
+      
+      // Don't capture if touching near arrow button (let arrow button handle it)
+      const isNearArrowButton = touchY >= arrowButtonY - 50 && touchY <= arrowButtonY + 50;
+      console.log('📊 Stage2 stretch start check:', { touchY, arrowButtonY, isNearArrowButton, willCapture: !isNearArrowButton });
+      
+      return !isNearArrowButton;
+    },
+    
+    onMoveShouldSetPanResponder: (evt, gestureState) => {
+      // Respond to downward movement when in Stage2, but not on arrow button
+      console.log('📊 Stage2 stretch onMove - stage2Visible:', stage2VisibleRef.current, 'dy:', gestureState.dy);
+      if (!stage2VisibleRef.current) {
+        console.log('📊 Stage2 stretch onMove - returning false (not visible)');
+        return false;
+      }
+      
+      const hasDownwardMovement = gestureState.dy > 5;
+      console.log('📊 Stage2 stretch movement:', { dy: gestureState.dy, hasDownwardMovement, willCapture: hasDownwardMovement });
+      return hasDownwardMovement;
+    },
+    
+    onPanResponderGrant: (evt, gestureState) => {
+      console.log('📊 Stage2 stretch gesture started, current value:', stage2StretchAnimation._value);
+      // Ensure animation starts from 0
+      stage2StretchAnimation.setValue(0);
+    },
+    
+    onPanResponderMove: (evt, gestureState) => {
+      // Only respond to downward movement, ignore upward
+      if (gestureState.dy > 0 && stage2VisibleRef.current) {
+        // Limit movement to 30px down
+        const clampedDy = Math.max(0, Math.min(30, gestureState.dy));
+        stage2StretchAnimation.setValue(clampedDy);
+        console.log('📊 Stage2 stretch:', clampedDy);
+      }
+    },
+    
+    onPanResponderRelease: (evt, gestureState) => {
+      if (gestureState.dy > 20 && stage2VisibleRef.current) {
+        // If swiped down more than 20px in Stage2, close entirely to Stage0
+        console.log('📊 Stage2 stretch swipe - closing to Stage0');
+        // First, spring back the animation
+        Animated.spring(stage2StretchAnimation, {
+          toValue: 0,
+          tension: 300,
+          friction: 8,
+          useNativeDriver: false,
+        }).start(() => {
+          // Then trigger the close after animation completes
+          if (onCloseToStage0) {
+            onCloseToStage0();
+          }
+        });
+      } else {
+        // Not swiped far enough - spring back to original position
+        console.log('📊 Stage2 stretch - returning to position');
+        Animated.spring(stage2StretchAnimation, {
+          toValue: 0,
+          tension: 300,
+          friction: 8,
+          useNativeDriver: false,
+        }).start();
+      }
+    },
+  }), [stage2Visible]); // Recreate when stage2Visible changes
+
+  // Budget bar swipe handler - infinite swipe right, swipe left always returns to budget
+  const budgetPanResponder = PanResponder.create({
+    onMoveShouldSetPanResponder: (evt, gestureState) => Math.abs(gestureState.dx) > 10,
+    onPanResponderMove: (evt, gestureState) => {
+      budgetAnimation.setValue(gestureState.dx);
+    },
+    onPanResponderRelease: (evt, gestureState) => {
+      if (gestureState.dx < -50) {
+        // Swipe left - infinite loop forward through categories (next with wraparound)
+        setCurrentBudgetIndex(prev => {
+          const newIndex = prev === budgetData.length - 1 ? 0 : prev + 1;
+          console.log(`📊 Swipe left (forward): ${prev} → ${newIndex} (${budgetData[newIndex]?.category})`);
+          return newIndex;
+        });
+      } else if (gestureState.dx > 50) {
+        // Swipe right from any position - always jump back to budget (index 0)
+        console.log(`📊 Swipe right (back to budget): ${currentBudgetIndex} → 0 (Költségvetés)`);
+        setCurrentBudgetIndex(0);
+      }
+      // Reset animation
+      Animated.spring(budgetAnimation, {
+        toValue: 0,
+        useNativeDriver: true,
+      }).start();
+    },
+  });
+
+  // Ensure currentBudgetIndex is within bounds
+  React.useEffect(() => {
+    if (currentBudgetIndex >= budgetData.length) {
+      setCurrentBudgetIndex(0);
+    }
+  }, [budgetData.length, currentBudgetIndex]);
+  
+  // Utility functions
+  const getDynamicBalance = () => {
+    const baseAmount = 1234567;
+    const variation = 50000;
+    const timeOffset = Date.now() / 10000;
+    const dynamicAmount = baseAmount + Math.sin(timeOffset) * variation;
+    return Math.round(dynamicAmount);
+  };
+
+  // NO PanResponders - Stage 1 has NO gestures
+  // Everything is FIXED position
+
+  // NO REF - Stage1 is now a simple component without ref methods
+
+  return (
+    <>
+    <View style={{ flex: 1 }}>
+      {/* Children content - rendered BEFORE Stage1 container so it's below */}
+      {children}
+      
+      {/* DYNAMIC Unified Background - follows turquoise button animation */}
+      <Animated.View 
+          style={{
+            position: 'absolute',
+            top: 0, // Background stays at original position to be revealed as header moves up
+            left: 0,
+            right: 0,
+            height: stage2Visible ? 754 : 120, // Stage1 menu height matches header card height (120px)
+            backgroundColor: stage1Theme.colors.gray200,
+            borderBottomLeftRadius: stage1Theme.borderRadius.xl,
+            borderBottomRightRadius: stage1Theme.borderRadius.xl,
+            shadowColor: '#000',
+            shadowOffset: { width: 0, height: 8 },
+            shadowOpacity: 0.25,
+            shadowRadius: 16,
+            elevation: 12,
+            pointerEvents: 'box-none', // Allow touches to pass through to child elements
+          }}>
+          
+          {/* Stage1 Title Text */}
+          <Text style={{
+            fontSize: 14,
+            color: stage1Theme.colors.gray800,
+            fontWeight: '600',
+            position: 'absolute',
+            top: 45,
+            left: 30,
+            zIndex: 20, // Above everything
+          }}>
+            Stage 1 Menu
+          </Text>
+          
+          {/* Budget Bar - inside background, swipeable */}
+          {budgetData && budgetData.length > 0 && (
+          <Animated.View 
+            {...budgetPanResponder.panHandlers}
+              pointerEvents="auto"
+              style={{
+                position: 'absolute',
+                top: 85, // Back to original position (85 - 0 = 85)
+                left: 20,
+                right: 20,
+                height: 70,
+                backgroundColor: budgetData[currentBudgetIndex]?.color || stage1Theme.colors.primary,
+                borderRadius: 25,
+                flexDirection: 'row',
+                alignItems: 'center',
+                paddingLeft: 15, // Left padding unchanged
+                paddingRight: 8, // Reduced right padding for bell icon space
+                shadowColor: '#000',
+                shadowOffset: { width: 0, height: 2 },
+                shadowOpacity: 0.2,
+                shadowRadius: 4,
+                elevation: 4,
+                zIndex: 10, // Above decorative icons
+                transform: [{ translateX: budgetAnimation }],
+              }}
+              renderToHardwareTextureAndroid={true}
+              shouldRasterizeIOS={true}
+            >
+              <TouchableOpacity 
+                style={{ 
+                  flexDirection: 'row', 
+                  alignItems: 'center', 
+                  flex: 1, 
+                  height: '100%' 
+                }}
+                onPress={() => handleBudgetTap(budgetData[currentBudgetIndex])}
+                activeOpacity={0.7}
+                pointerEvents="auto"
+              >
+                <Ionicons 
+                  name={budgetData[currentBudgetIndex]?.icon || 'wallet-outline'} 
+                  size={35} 
+                  color="white" 
+                  style={{ marginRight: 10 }}
+                />
+                
+                <View style={{ flex: 1, marginRight: 8 }}>
+                  {/* Budget Text and Amount - positioning matches BudgetPicker exactly */}
+                  <View style={{
+                    flexDirection: 'row',
+                    justifyContent: 'space-between',
+                    alignItems: 'center',
+                    height: '100%',
+                    marginTop: budgetData[currentBudgetIndex]?.hasLimit ? -3 : 0, // Move up 3px when limit exists (matches BudgetPicker)
+                  }}>
+                    {/* Category text */}
+                    <Text style={{
+                      color: 'white',
+                      fontSize: 15, // Matches BudgetPicker budgetBarTitle (15px)
+                      fontWeight: 'bold',
+                      textAlign: 'left',
+                      lineHeight: 15, // Matches BudgetPicker lineHeight
+                    }}>
+                      {budgetData[currentBudgetIndex]?.category || 'Költségvetés'}
+                    </Text>
+                    
+                    <Text style={{
+                      color: 'white',
+                      fontSize: 12, // Matches BudgetPicker budgetBarAmount
+                      fontWeight: 'bold',
+                      textAlign: 'right', // Matches BudgetPicker
+                      lineHeight: 12, // Matches BudgetPicker lineHeight
+                      marginRight: budgetData[currentBudgetIndex]?.hasLimit ? 35 : 0, // Moved 1px more left (34 to 35)
+                      marginLeft: budgetData[currentBudgetIndex]?.hasLimit ? 2 : 0, // 2px left margin to move towards text (matches BudgetPicker)
+                      marginTop: budgetData[currentBudgetIndex]?.hasLimit ? 1 : 0, // Move down 1px when limit exists (matches BudgetPicker)
+                    }}>
+                      {budgetData[currentBudgetIndex]?.hasLimit
+                        ? `${formatCurrency(budgetData[currentBudgetIndex]?.spent || 0)} / ${formatCurrency(budgetData[currentBudgetIndex]?.limitAmount || 0)}`
+                        : formatCurrency(budgetData[currentBudgetIndex]?.spent || 0)
+                      }
+                    </Text>
+                  </View>
+                </View>
+                
+                {/* Progress Bar - positioned to the right of icon when limit exists (matches BudgetPicker exactly) */}
+                {budgetData[currentBudgetIndex]?.hasLimit && (
+                  <View style={{
+                    position: 'absolute',
+                    bottom: 22, // 22px from bottom of the main bar (matches BudgetPicker)
+                    left: 45, // Extended left to start under the first letter of category text
+                    right: 43, // Extended progress bar (reduced from 47)
+                    height: 3, // Progress bar height (matches BudgetPicker)
+                    zIndex: -1, // Below TouchableOpacity to not interfere with touch events
+                    pointerEvents: 'none', // Don't capture touch events
+                  }}>
+                    {/* Progress bar background */}
+                    <View style={{
+                      width: '100%',
+                      height: '100%',
+                      backgroundColor: 'rgba(255, 255, 255, 0.3)', // Semi-transparent white background
+                      borderRadius: 2, // Rounded corners
+                    }}>
+                      {/* Progress bar fill */}
+                      <View style={{
+                        width: `${Math.min(100, Math.max(0, 
+                          ((budgetData[currentBudgetIndex]?.spent || 0) / 
+                           (budgetData[currentBudgetIndex]?.limitAmount || 1)) * 100
+                        ))}%`, // Progress percentage, clamped between 0-100%
+                        height: '100%',
+                        backgroundColor: (() => {
+                          const spent = budgetData[currentBudgetIndex]?.spent || 0;
+                          const limit = budgetData[currentBudgetIndex]?.limitAmount || 1;
+                          const percentage = (spent / limit) * 100;
+                          
+                          if (percentage >= 100) return '#ff4444'; // Red when over budget
+                          if (percentage >= 80) return '#ff8800'; // Orange when approaching limit
+                          return 'white'; // White for normal progress
+                        })(),
+                        borderRadius: 2, // Rounded corners matching background
+                      }} />
+                    </View>
+                  </View>
+                )}
+                
+                {/* Bell Icon - inside floating bar when limit exists */}
+                {budgetData[currentBudgetIndex]?.hasLimit && (
+                  <TouchableOpacity 
+                    style={{
+                      position: 'absolute',
+                      right: -5, // Moved additional 5px to the right (from 0 to -5)
+                      top: '50%',
+                      marginTop: -21, // Moved 1px up (from -20 to -21)
+                      paddingHorizontal: 8,
+                      paddingVertical: 8,
+                    }}
+                    onPress={async () => {
+                      console.log('🔔 Bell tapped on floating budget bar:', budgetData[currentBudgetIndex]?.category);
+                      
+                      const currentItem = budgetData[currentBudgetIndex];
+                      const currentAlertState = currentItem?.alertActive || false;
+                      const newAlertState = !currentAlertState;
+                      
+                      console.log('🔔 Bell toggle:', {
+                        category: currentItem?.category,
+                        tcid: currentItem?.transactionCategoryID,
+                        budgetId: currentItem?.id,
+                        currentAlert: currentAlertState,
+                        newAlert: newAlertState
+                      });
+                      
+                      // Update local state immediately for instant visual feedback
+                      if (currentItem?.id === 'budget') {
+                        setOverviewBudgetAlert(newAlertState);
+                      } else if (currentItem?.transactionCategoryID) {
+                        setCategoryAlertStates(prev => ({
+                          ...prev,
+                          [currentItem.transactionCategoryID]: newAlertState
+                        }));
+                      }
+                      
+                      // Force immediate UI refresh for instant sync
+                      setRefreshTimestamp(Date.now());
+                      
+                      try {
+                        if (currentItem?.transactionCategoryID) {
+                          // Category alert - update backend immediately
+                          await NewApiService.updateCategoryBudgetLimit(
+                            currentItem.transactionCategoryID,
+                            currentItem?.hasLimit || false,
+                            currentItem?.limitAmount || 0,
+                            newAlertState
+                          );
+                          
+                          console.log('🔔 Category notification updated in backend:', {
+                            tcid: currentItem.transactionCategoryID,
+                            alertActive: newAlertState
+                          });
+                        } else if (currentItem?.id === 'budget') {
+                          // Overall budget alert - update backend immediately
+                          const response = await fetch('http://localhost:3001/budget/overview', {
+                            method: 'PUT',
+                            headers: {
+                              'Content-Type': 'application/json',
+                            },
+                            body: JSON.stringify({
+                              limit: currentItem?.limitAmount || 0,
+                              hasLimit: currentItem?.hasLimit || false,
+                              alertActive: newAlertState
+                            }),
+                          });
+                          
+                          if (!response.ok) {
+                            // Rollback on failure
+                            setOverviewBudgetAlert(!newAlertState);
+                            setRefreshTimestamp(Date.now());
+                            throw new Error('Backend update failed');
+                          }
+                          
+                          console.log('🔔 Overall budget notification updated in backend:', {
+                            alertActive: newAlertState
+                          });
+                        }
+                        
+                      } catch (error) {
+                        console.error('❌ Error updating notification:', error);
+                        // Rollback local state on error
+                        if (currentItem?.id === 'budget') {
+                          setOverviewBudgetAlert(!newAlertState);
+                        } else if (currentItem?.transactionCategoryID) {
+                          setCategoryAlertStates(prev => ({
+                            ...prev,
+                            [currentItem.transactionCategoryID]: !newAlertState
+                          }));
+                        }
+                        setRefreshTimestamp(Date.now());
+                      }
+                    }}
+                    activeOpacity={0.7}
+                  >
+                    <BellIcon 
+                      size={20} 
+                      color={
+                        // Use türkiz when alert is active (like bottom nav), otherwise white
+                        (budgetData[currentBudgetIndex]?.id === 'budget' 
+                          ? overviewBudgetAlert
+                          : budgetData[currentBudgetIndex]?.transactionCategoryID
+                            ? (categoryAlertStates[budgetData[currentBudgetIndex].transactionCategoryID] ?? budgetData[currentBudgetIndex]?.alertActive)
+                            : budgetData[currentBudgetIndex]?.alertActive)
+                        ? '#06b6d4' : 'white'
+                      }
+                    />
+                  </TouchableOpacity>
+                )}
+              </TouchableOpacity>
+            </Animated.View>
+          )}
+          
+          {/* Budget Bar Indicators */}
+          {budgetData && budgetData.length > 1 && (
+            <View style={{
+              position: 'absolute',
+              top: 165, // Back to original position (165 - 0 = 165)
+              left: 0,
+              right: 0,
+              flexDirection: 'row',
+              justifyContent: 'center',
+              alignItems: 'center',
+              gap: 8,
+              zIndex: 15, // Above decorative icons but below text
+            }}>
+              {budgetData.map((_, index) => (
+                <View
+                  key={index}
+                  style={{
+                    width: 6,
+                    height: 6,
+                    borderRadius: 3,
+                    backgroundColor: currentBudgetIndex === index 
+                      ? stage1Theme.colors.primary 
+                      : stage1Theme.colors.gray500,
+                    opacity: currentBudgetIndex === index ? 1 : 0.3,
+                  }}
+                />
+              ))}
+            </View>
+          )}
+        </Animated.View>
+        
+        {/* Animated stretch overlay for Stage1 stretching effect */}
+        <Animated.View 
+          style={{
+            position: 'absolute',
+            top: stage2Visible ? 
+              stage2StretchAnimation.interpolate({
+                inputRange: [0, 30],
+                outputRange: [754, 784], // Stage2: 754px to 784px (+30px stretch)
+                extrapolate: 'clamp'
+              }) : 
+              greyAreaStretch.interpolate({
+                inputRange: [0, 30],
+                outputRange: [204, 234], // Stage1: 204px to 234px (+30px stretch) - extends downward from fixed bottom
+                extrapolate: 'clamp'
+              }),
+            left: 0,
+            right: 0,
+            height: stage2Visible ? 
+              stage2StretchAnimation.interpolate({
+                inputRange: [0, 30],
+                outputRange: [0, 30], // Only the stretch amount
+                extrapolate: 'clamp'
+              }) : 
+              greyAreaStretch.interpolate({
+                inputRange: [0, 30],
+                outputRange: [0, 30], // Only the stretch amount
+                extrapolate: 'clamp'
+              }),
+            backgroundColor: stage1Theme.colors.gray200,
+            zIndex: 5, // Below content but above background
+          }}
+        />
+        
+
+        {/* Hidden Decorative Icons - revealed by grey zone bottom stretch */}
+        <Animated.View style={{
+          position: 'absolute',
+          top: 120, // Start right below the grey area - reduced from 204px
+          left: 0,
+          right: 0,
+          height: stage2Visible ? 550 : greyAreaStretch.interpolate({
+            inputRange: [0, 30],
+            outputRange: [0, 30], // Reveal area grows with stretch
+            extrapolate: 'clamp'
+          }),
+          overflow: 'hidden', // Only show revealed portion
+          zIndex: 190, // Below grey area but above background
+        }}>
+          {/* Stage1HiddenDecor removed - deprecated component that returns null */}
+        </Animated.View>
+        
+        {/* BudgetPicker Dialog */}
+        {selectedBudgetForEdit && (
+          <BudgetPicker
+            visible={showBudgetPicker}
+            selectedBudget={selectedBudgetForEdit}
+            onClose={handleBudgetCancel}
+            onSave={handleBudgetSave}
+            alertStates={alertStates}
+            setAlertStates={setAlertStates}
+            setBudgetOverviewAlert={setOverviewBudgetAlert}
+            onBellToggleUpdate={() => {
+              // Force instant refresh when BudgetPicker bell is toggled
+              console.log('🔔 BudgetPicker bell toggled - forcing instant refresh');
+              setRefreshTimestamp(Date.now());
+            }}
+          />
+        )}
+    </View>
+    </>
+  );
+};
+
+export default BackHeaderStage1;

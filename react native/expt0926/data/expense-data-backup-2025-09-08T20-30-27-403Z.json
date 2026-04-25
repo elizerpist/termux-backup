@@ -1,0 +1,68 @@
+{
+  "transactions": [
+    {
+      "merchant": "Cinema City",
+      "amount": -3800,
+      "category": "entertainment",
+      "type": "expense",
+      "date": "2025-08-30",
+      "time": "19:45",
+      "id": 3
+    },
+    {
+      "merchant": "ABC Kft.",
+      "amount": 280000,
+      "category": "salary",
+      "type": "income",
+      "date": "2025-08-31",
+      "time": "12:00",
+      "id": 2
+    },
+    {
+      "merchant": "Tesco",
+      "amount": -12500,
+      "category": "food",
+      "type": "expense",
+      "date": "2025-08-31",
+      "time": "14:30",
+      "id": 1
+    }
+  ],
+  "categories": {
+    "expense": [
+      {
+        "id": "food",
+        "name": "Étel",
+        "color": "#ef4444",
+        "icon": "restaurant"
+      },
+      {
+        "id": "entertainment",
+        "name": "Szórakozás",
+        "color": "#f97316",
+        "icon": "musical-notes"
+      },
+      {
+        "id": "shopping",
+        "name": "Vásárlás",
+        "color": "#eab308",
+        "icon": "bag"
+      }
+    ],
+    "income": [
+      {
+        "id": "salary",
+        "name": "Fizetés",
+        "color": "#22c55e",
+        "icon": "card"
+      },
+      {
+        "id": "freelance",
+        "name": "Szabadúszás",
+        "color": "#06b6d4",
+        "icon": "laptop"
+      }
+    ]
+  },
+  "nextId": 4
+}

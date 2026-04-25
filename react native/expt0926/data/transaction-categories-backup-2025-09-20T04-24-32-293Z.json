@@ -1,0 +1,139 @@
+{
+  "categories": [
+    {
+      "transactionCategoryID": 1,
+      "name": "Élelmiszer3",
+      "type": "kiadás",
+      "backgroundColor": "#ec4899",
+      "icon": "musical-notes-outline",
+      "notification": null,
+      "hasLimit": true,
+      "limitAmount": 195,
+      "alertActive": true
+    },
+    {
+      "transactionCategoryID": 2,
+      "name": "Szoker",
+      "type": "income",
+      "backgroundColor": "#14b8a6",
+      "icon": "bag-outline",
+      "notification": null,
+      "id": 2,
+      "color": "#14b8a6",
+      "hasLimit": false,
+      "limitAmount": 0,
+      "alertActive": false
+    },
+    {
+      "transactionCategoryID": 4,
+      "name": "Fizetés jjgees",
+      "type": "bevétel",
+      "backgroundColor": "#84cc16",
+      "icon": "home-outline",
+      "notification": null,
+      "hasLimit": false,
+      "limitAmount": 0,
+      "alertActive": false
+    },
+    {
+      "transactionCategoryID": 6,
+      "name": "Bg",
+      "type": "kiadás",
+      "backgroundColor": "#84cc16",
+      "icon": "cart",
+      "notification": null,
+      "hasLimit": true,
+      "limitAmount": 119,
+      "alertActive": false
+    },
+    {
+      "transactionCategoryID": 11,
+      "name": "Gggg",
+      "type": "kiadás",
+      "backgroundColor": "#38bdf8",
+      "icon": "cart",
+      "notification": null,
+      "hasLimit": true,
+      "limitAmount": 219726,
+      "alertActive": false
+    },
+    {
+      "transactionCategoryID": 15,
+      "name": "Gghh",
+      "type": "kiadás",
+      "backgroundColor": "#64748b",
+      "icon": "restaurant",
+      "notification": null,
+      "hasLimit": false,
+      "limitAmount": 0,
+      "alertActive": false
+    },
+    {
+      "transactionCategoryID": 18,
+      "name": "Zzuiio",
+      "type": "bevétel",
+      "backgroundColor": "#e11d48",
+      "icon": "book",
+      "notification": null,
+      "hasLimit": false,
+      "limitAmount": 0,
+      "alertActive": false
+    },
+    {
+      "transactionCategoryID": 21,
+      "name": "I",
+      "type": "kiadás",
+      "backgroundColor": "#ec4899",
+      "icon": "flag",
+      "notification": null,
+      "hasLimit": true,
+      "limitAmount": 3,
+      "alertActive": false
+    },
+    {
+      "transactionCategoryID": 22,
+      "name": "Exp",
+      "type": "kiadás",
+      "backgroundColor": "#64748b",
+      "icon": "bicycle",
+      "notification": null,
+      "hasLimit": false,
+      "limitAmount": 0,
+      "alertActive": false
+    },
+    {
+      "transactionCategoryID": 23,
+      "name": "Új kategória",
+      "type": "kiadás",
+      "backgroundColor": "#ef4444",
+      "icon": "game-controller",
+      "notification": null,
+      "hasLimit": true,
+      "limitAmount": 195,
+      "alertActive": false
+    },
+    {
+      "transactionCategoryID": 24,
+      "name": "Nnn",
+      "type": "kiadás",
+      "backgroundColor": "#14b8a6",
+      "icon": "heart",
+      "notification": null,
+      "hasLimit": true,
+      "limitAmount": 100,
+      "alertActive": false
+    },
+    {
+      "transactionCategoryID": 25,
+      "name": "Tre",
+      "type": "kiadás",
+      "backgroundColor": "#84cc16",
+      "icon": "laptop",
+      "notification": null,
+      "hasLimit": false,
+      "limitAmount": 0,
+      "alertActive": false
+    }
+  ],
+  "nextTCID": 26
+}

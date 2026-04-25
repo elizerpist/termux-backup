@@ -1,0 +1,124 @@
+{
+  "preferences": {
+    "currency": "HUF",
+    "language": "hu",
+    "dateFormat": "YYYY.MM.DD",
+    "timeFormat": "24h",
+    "numberFormat": "hu-HU",
+    "defaultTransactionType": "expense",
+    "autoCategorizationEnabled": true,
+    "requireConfirmationForDeletion": true,
+    "pushNotificationParsing": true,
+    "autoCreateTransactionsFromNotifications": true,
+    "requirePinForAccess": false,
+    "biometricAuthEnabled": false,
+    "autoLockTimeout": 300,
+    "autoBackupEnabled": true,
+    "backupFrequency": "daily",
+    "dataRetentionDays": 365,
+    "bankIntegration": {
+      "enabled": false,
+      "supportedBanks": [
+        "OTP",
+        "K&H",
+        "Erste",
+        "Raiffeisen"
+      ],
+      "selectedBank": null,
+      "autoSync": false,
+      "syncFrequency": "hourly"
+    }
+  },
+  "dashboard": {
+    "defaultView": "monthly",
+    "showBalance": true,
+    "balanceDisplayType": "actual",
+    "showCategoryBreakdown": true,
+    "showSpendingTrends": true,
+    "showMonthlyComparison": true,
+    "chartType": "bar",
+    "chartAnimationsEnabled": true,
+    "theme": "auto",
+    "accentColor": "#3b82f6",
+    "useSystemColors": false,
+    "widgetOrder": [
+      "balance",
+      "spending_trends",
+      "category_breakdown",
+      "recent_transactions",
+      "budget_alerts"
+    ],
+    "quickActions": {
+      "showRecentCategories": true,
+      "recentCategoryLimit": 5,
+      "showFrequentMerchants": true,
+      "frequentMerchantLimit": 3
+    }
+  },
+  "notifications": {
+    "pushNotificationsEnabled": true,
+    "soundEnabled": true,
+    "vibrationEnabled": true,
+    "ledEnabled": false,
+    "budgetAlerts": {
+      "enabled": true,
+      "thresholdAlerts": true,
+      "limitExceededAlerts": true,
+      "dailyDigest": false,
+      "weeklyReport": true
+    },
+    "transactionAlerts": {
+      "largeTransactionAlert": true,
+      "largeTransactionThreshold": 50000,
+      "duplicateTransactionAlert": true,
+      "unusualSpendingAlert": false
+    },
+    "reminders": {
+      "monthlyBudgetReview": true,
+      "categoryReview": false,
+      "backupReminder": true,
+      "dataCleanupReminder": true
+    }
+  },
+  "privacy": {
+    "dataCollection": {
+      "usageAnalytics": false,
+      "crashReports": true,
+      "performanceData": false
+    },
+    "screenSecurity": {
+      "hideInRecentApps": true,
+      "preventScreenshots": false,
+      "blurWhenInBackground": true
+    },
+    "dataSharing": {
+      "shareAnonymousUsage": false,
+      "shareWithBankPartners": false,
+      "shareForImprovement": false
+    }
+  },
+  "advanced": {
+    "debugging": {
+      "enableDebugLogs": false,
+      "verboseLogging": false,
+      "logRetentionDays": 7
+    },
+    "performance": {
+      "enableAnimations": true,
+      "reducedMotion": false,
+      "cacheSize": 50,
+      "preloadData": true
+    },
+    "database": {
+      "autoOptimize": true,
+      "optimizeFrequency": "weekly",
+      "autoVacuum": true
+    },
+    "experimental": {
+      "aiCategorySuggestions": false,
+      "predictiveSpending": false,
+      "smartBudgetAdjustments": false
+    }
+  },
+  "lastUpdated": "2025-09-08T21:15:54.384Z"
+}

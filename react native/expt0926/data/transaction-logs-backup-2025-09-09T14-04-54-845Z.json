@@ -1,0 +1,116 @@
+{
+  "logs": [
+    {
+      "id": 250801,
+      "date": "2025.08.01",
+      "time": "14:35",
+      "geolocation": {
+        "latitude": 47.4979,
+        "longitude": 19.0402,
+        "address": "Budapest, Hungary"
+      },
+      "merchant": "Tesco Áruház",
+      "amount": -12500,
+      "userAssignedName": null,
+      "transactionCategoryID": 1
+    },
+    {
+      "id": 250802,
+      "date": "2025.08.02",
+      "time": "09:15",
+      "geolocation": {
+        "latitude": 47.5073,
+        "longitude": 19.0408,
+        "address": "Budapest, Hungary"
+      },
+      "merchant": "ABC Kft.",
+      "amount": 280000,
+      "userAssignedName": null,
+      "transactionCategoryID": 4
+    },
+    {
+      "id": 250803,
+      "date": "2025.08.03",
+      "time": "19:45",
+      "geolocation": {
+        "latitude": 47.4813,
+        "longitude": 19.0515,
+        "address": "Budapest, Hungary"
+      },
+      "merchant": "Cinema City",
+      "amount": -3800,
+      "userAssignedName": null,
+      "transactionCategoryID": 2
+    },
+    {
+      "id": 250901,
+      "date": "2025.09.09",
+      "time": "14:36:44",
+      "geolocation": {
+        "latitude": null,
+        "longitude": null,
+        "address": "Unknown location"
+      },
+      "merchant": "Unknown Merchant",
+      "amount": null,
+      "userAssignedName": null,
+      "transactionCategoryID": 1
+    },
+    {
+      "id": 250902,
+      "date": "2025.09.09",
+      "time": "16:00:26",
+      "geolocation": {
+        "latitude": null,
+        "longitude": null,
+        "address": "Unknown location"
+      },
+      "merchant": "Unknown Merchant",
+      "amount": null,
+      "userAssignedName": null,
+      "transactionCategoryID": 1
+    },
+    {
+      "id": 250903,
+      "date": "2025.09.09",
+      "time": "16:00:49",
+      "geolocation": {
+        "latitude": null,
+        "longitude": null,
+        "address": "Unknown location"
+      },
+      "merchant": "Unknown Merchant",
+      "amount": null,
+      "userAssignedName": null,
+      "transactionCategoryID": 1
+    },
+    {
+      "id": 250904,
+      "date": "2025.09.09",
+      "time": "16:02:00",
+      "geolocation": {
+        "latitude": null,
+        "longitude": null,
+        "address": "Unknown location"
+      },
+      "merchant": "Unknown Merchant",
+      "amount": null,
+      "userAssignedName": null,
+      "transactionCategoryID": 1
+    },
+    {
+      "id": 250905,
+      "date": "2025.09.09",
+      "time": "16:04:54",
+      "geolocation": {
+        "latitude": null,
+        "longitude": null,
+        "address": "Unknown location"
+      },
+      "merchant": "Unknown Merchant",
+      "amount": null,
+      "userAssignedName": null,
+      "transactionCategoryID": 1
+    }
+  ]
+}

@@ -1,0 +1,85 @@
+{
+  "categories": [
+    {
+      "transactionCategoryID": 1,
+      "name": "Élelmiszer3",
+      "type": "kiadás",
+      "backgroundColor": "#84cc16",
+      "icon": "musical-notes-outline",
+      "notification": null
+    },
+    {
+      "transactionCategoryID": 2,
+      "name": "Szoker",
+      "type": "income",
+      "backgroundColor": [
+        "#ef4444",
+        "#ef4444"
+      ],
+      "icon": "home-outline",
+      "notification": null,
+      "id": 2,
+      "color": "#14b8a6"
+    },
+    {
+      "transactionCategoryID": 3,
+      "name": "Utazás",
+      "type": "kiadás",
+      "backgroundColor": [
+        "#a855f7",
+        "#a855f7"
+      ],
+      "icon": "document-text-outline",
+      "notification": null
+    },
+    {
+      "transactionCategoryID": 4,
+      "name": "Fizetés",
+      "type": "bevétel",
+      "backgroundColor": "#84cc16",
+      "icon": "bag-outline",
+      "notification": null
+    },
+    {
+      "transactionCategoryID": 6,
+      "name": "Bg",
+      "type": "kiadás",
+      "backgroundColor": "#f472b6",
+      "icon": "cart",
+      "notification": null
+    },
+    {
+      "transactionCategoryID": 7,
+      "name": "Gb kiút hjjk",
+      "type": "kiadás",
+      "backgroundColor": "#06b6d4",
+      "icon": "camera-outline-outline",
+      "notification": null
+    },
+    {
+      "transactionCategoryID": 8,
+      "name": "Gh",
+      "type": "kiadás",
+      "backgroundColor": "#06b6d4",
+      "icon": "airplane-outline",
+      "notification": null
+    },
+    {
+      "transactionCategoryID": 11,
+      "name": "Gggg",
+      "type": "kiadás",
+      "backgroundColor": "#84cc16",
+      "icon": "cart",
+      "notification": null
+    },
+    {
+      "transactionCategoryID": 15,
+      "name": "Gghh",
+      "type": "kiadás",
+      "backgroundColor": "#fbbf24",
+      "icon": "restaurant",
+      "notification": null
+    }
+  ],
+  "nextTCID": 16
+}

@@ -1,0 +1,39 @@
+{
+  "layout": "grid",
+  "theme": "auto",
+  "quickAccess": {
+    "showRecent": true,
+    "recentLimit": 5,
+    "showCategories": true,
+    "showStats": true
+  },
+  "dashboard": {
+    "showSpendingTrends": true,
+    "showCategoryBreakdown": true,
+    "showMonthlyComparison": true,
+    "chartType": "bar"
+  },
+  "preferences": {
+    "currency": "HUF",
+    "dateFormat": "YYYY-MM-DD",
+    "defaultTransactionType": "expense",
+    "autoSave": true
+  },
+  "customizations": {
+    "colors": {
+      "primary": "#3b82f6",
+      "secondary": "#06b6d4",
+      "success": "#22c55e",
+      "warning": "#f59e0b",
+      "error": "#ef4444"
+    },
+    "menuOrder": [
+      "dashboard",
+      "transactions",
+      "categories",
+      "statistics",
+      "settings"
+    ],
+    "hiddenFeatures": []
+  }
+}

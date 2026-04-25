@@ -1,0 +1,60 @@
+{
+  "logs": [
+    {
+      "id": 250963,
+      "date": "2025.09.11",
+      "time": "15:31:49",
+      "geolocation": {
+        "latitude": null,
+        "longitude": null,
+        "address": "Unknown location"
+      },
+      "merchant": "Unknown Merchant",
+      "amount": null,
+      "userAssignedName": null,
+      "transactionCategoryID": 1
+    },
+    {
+      "id": 250964,
+      "date": "2025.09.11",
+      "time": "15:31:51",
+      "geolocation": {
+        "latitude": null,
+        "longitude": null,
+        "address": "Unknown location"
+      },
+      "merchant": "Unknown Merchant",
+      "amount": null,
+      "userAssignedName": null,
+      "transactionCategoryID": 1
+    },
+    {
+      "id": 250965,
+      "date": "2025.09.11",
+      "time": "22:59:43",
+      "geolocation": {
+        "latitude": null,
+        "longitude": null,
+        "address": "Unknown location"
+      },
+      "merchant": "Unknown Merchant",
+      "amount": null,
+      "userAssignedName": null,
+      "transactionCategoryID": 1
+    },
+    {
+      "id": 250966,
+      "date": "2025.09.12",
+      "time": "22:40:38",
+      "geolocation": {
+        "latitude": null,
+        "longitude": null,
+        "address": "Unknown location"
+      },
+      "merchant": "Unknown Merchant",
+      "amount": null,
+      "userAssignedName": null,
+      "transactionCategoryID": 1
+    }
+  ]
+}

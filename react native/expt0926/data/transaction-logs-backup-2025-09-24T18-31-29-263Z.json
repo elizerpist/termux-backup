@@ -1,0 +1,18 @@
+{
+  "logs": [
+    {
+      "id": 250901,
+      "date": "2025.09.24",
+      "time": "20:31",
+      "geolocation": {
+        "latitude": null,
+        "longitude": null,
+        "address": "Unknown location"
+      },
+      "merchant": "Tt",
+      "amount": -66,
+      "userAssignedName": null,
+      "transactionCategoryID": 9
+    }
+  ]
+}

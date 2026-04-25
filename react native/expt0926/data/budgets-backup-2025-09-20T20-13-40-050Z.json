@@ -1,0 +1,64 @@
+{
+  "budgets": [
+    {
+      "id": 1,
+      "transactionCategoryID": 1,
+      "name": "Élelmiszer költségkeret",
+      "monthlyLimit": 50000,
+      "alertThreshold": 80,
+      "currentMonth": "2025-09",
+      "currentSpent": 25000,
+      "isActive": true,
+      "createdAt": "2025-09-08T21:15:54.371Z"
+    },
+    {
+      "id": 2,
+      "transactionCategoryID": 2,
+      "name": "Szórakozás költségkeret",
+      "monthlyLimit": 30000,
+      "alertThreshold": 75,
+      "currentMonth": "2025-09",
+      "currentSpent": 15000,
+      "isActive": true,
+      "createdAt": "2025-09-08T21:15:54.371Z"
+    },
+    {
+      "id": 3,
+      "transactionCategoryID": 6,
+      "name": "Bg költségkeret",
+      "monthlyLimit": 119,
+      "alertThreshold": 80,
+      "currentMonth": "2025-09",
+      "currentSpent": 100,
+      "isActive": true,
+      "createdAt": "2025-09-20T16:05:00.000Z"
+    },
+    {
+      "id": 4,
+      "transactionCategoryID": 26,
+      "name": "Teszt kategória költségkeret",
+      "monthlyLimit": 1000,
+      "alertThreshold": 80,
+      "currentMonth": "2025-09",
+      "currentSpent": 500,
+      "isActive": true,
+      "createdAt": "2025-09-20T16:12:00.000Z"
+    }
+  ],
+  "alertHistory": [
+    {
+      "id": 1758399220045,
+      "budgetId": 3,
+      "alertType": "threshold_reached",
+      "message": "Bg költségkeret kategóriában elérted a havi keret 80%-át (100 / 119 HUF)",
+      "timestamp": "2025-09-20T20:13:40.045Z",
+      "isRead": false
+    }
+  ],
+  "nextBudgetId": 3,
+  "overviewBudget": {
+    "limit": 252,
+    "hasLimit": true,
+    "alertActive": false
+  }
+}

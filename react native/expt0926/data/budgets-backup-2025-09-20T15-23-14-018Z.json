@@ -1,0 +1,50 @@
+{
+  "budgets": [
+    {
+      "id": 1,
+      "transactionCategoryID": 1,
+      "name": "Élelmiszer költségkeret",
+      "monthlyLimit": 50000,
+      "alertThreshold": 80,
+      "currentMonth": "2025-09",
+      "currentSpent": 1970686,
+      "isActive": true,
+      "createdAt": "2025-09-08T21:15:54.371Z"
+    },
+    {
+      "id": 2,
+      "transactionCategoryID": 2,
+      "name": "Szórakozás költségkeret",
+      "monthlyLimit": 30000,
+      "alertThreshold": 75,
+      "currentMonth": "2025-09",
+      "currentSpent": 3800,
+      "isActive": true,
+      "createdAt": "2025-09-08T21:15:54.371Z"
+    }
+  ],
+  "alertHistory": [
+    {
+      "id": 1757827098494,
+      "budgetId": 1,
+      "alertType": "limit_exceeded",
+      "message": "Élelmiszer költségkeret kategória havi kerete túllépve! (54 850 / 50 000 HUF)",
+      "timestamp": "2025-09-14T05:18:18.494Z",
+      "isRead": false
+    },
+    {
+      "id": 1757827070654,
+      "budgetId": 1,
+      "alertType": "threshold_reached",
+      "message": "Élelmiszer költségkeret kategóriában elérted a havi keret 80%-át (43 650 / 50 000 HUF)",
+      "timestamp": "2025-09-14T05:17:50.654Z",
+      "isRead": false
+    }
+  ],
+  "nextBudgetId": 3,
+  "overviewBudget": {
+    "limit": 252,
+    "hasLimit": true,
+    "alertActive": false
+  }
+}

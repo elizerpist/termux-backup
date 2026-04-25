@@ -1,0 +1,69 @@
+{
+  "rawNotifications": [
+    {
+      "id": "pn_20250913_004",
+      "timestamp": "2025-09-13T09:42:58.668Z",
+      "source": "Test Notification",
+      "rawMessage": "Test push notification from Test Notification app - Bank transaction: -5000 HUF, Test Merchant, 2025.09.13 09:45",
+      "parsed": {
+        "merchant": ", Test Merchant,",
+        "amount": 0,
+        "date": "2025.09.13",
+        "time": "09:45",
+        "confidence": 0.7
+      },
+      "processed": true,
+      "transactionLogId": 1,
+      "processingStatus": "logged-to-test-table"
+    },
+    {
+      "id": "pn_20250801_001",
+      "timestamp": "2025-08-01T14:35:22.123Z",
+      "source": "OTP Bank",
+      "rawMessage": "Bankkártya tranzakció: -12 500 Ft, Tesco Áruház, 2025.08.01 14:35",
+      "parsed": {
+        "merchant": "Tesco Áruház",
+        "amount": -12500,
+        "date": "2025.08.01",
+        "time": "14:35",
+        "confidence": 0.95
+      },
+      "processed": true,
+      "transactionLogId": 250801,
+      "processingStatus": "success"
+    },
+    {
+      "id": "pn_20250802_001",
+      "timestamp": "2025-08-02T09:15:10.456Z",
+      "source": "OTP Bank",
+      "rawMessage": "Bankkártya jóváírás: +280 000 Ft, ABC Kft., 2025.08.02 09:15",
+      "parsed": {
+        "merchant": "ABC Kft.",
+        "amount": 280000,
+        "date": "2025.08.02",
+        "time": "09:15",
+        "confidence": 0.92
+      },
+      "processed": true,
+      "transactionLogId": 250802,
+      "processingStatus": "success"
+    },
+    {
+      "id": "pn_20250803_001",
+      "timestamp": "2025-08-03T19:45:33.789Z",
+      "source": "OTP Bank",
+      "rawMessage": "Bankkártya tranzakció: -3 800 Ft, Cinema City, 2025.08.03 19:45",
+      "parsed": {
+        "merchant": "Cinema City",
+        "amount": -3800,
+        "date": "2025.08.03",
+        "time": "19:45",
+        "confidence": 0.98
+      },
+      "processed": true,
+      "transactionLogId": 250803,
+      "processingStatus": "success"
+    }
+  ],
+  "nextNotificationId": 5
+}
