@@ -1,0 +1,648 @@
+<!DOCTYPE html>
+<html lang="hu">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Calendar Grid Modes Brainstorming</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { background: #1a1a2e; color: #e0e0e0; font-family: -apple-system, sans-serif; padding: 16px; }
+  h1 { font-size: 18px; margin-bottom: 6px; color: #a0a0ff; }
+  .subtitle { font-size: 13px; color: #888; margin-bottom: 12px; }
+  .page-nav { display: flex; gap: 5px; margin-bottom: 16px; flex-wrap: wrap; }
+  .page-btn {
+    padding: 5px 10px; border-radius: 8px; border: 1px solid #3a3a5c;
+    background: #252545; color: #aaa; font-size: 10px; font-weight: 600;
+    cursor: pointer; transition: all 0.2s;
+  }
+  .page-btn:hover { background: #303060; color: #ccc; }
+  .page-btn.active { background: #4a4a8a; color: #fff; border-color: #6a6aaa; }
+  .page { display: none; }
+  .page.active { display: block; }
+  .info-box {
+    background: #252545; border: 1px solid #3a3a5c; border-radius: 8px;
+    padding: 12px; margin-bottom: 16px; font-size: 11px; line-height: 1.6;
+  }
+  .info-box b { color: #7eb8ff; }
+  .pro { color: #50ff90; }
+  .con { color: #ff6060; }
+  .section-title {
+    font-size: 14px; color: #a0a0ff; margin-top: 16px; margin-bottom: 8px;
+    padding-bottom: 4px; border-bottom: 1px solid #333;
+  }
+
+  /* Calendar grid */
+  .cal-grid {
+    display: grid; grid-template-columns: repeat(7, 1fr); gap: 3px;
+    max-width: 340px; margin: 0 auto;
+  }
+  .cal-header { text-align: center; font-size: 10px; color: #888; font-weight: 600; padding: 4px 0; }
+  .cal-header.sun { color: #e06040; }
+  .cal-cell {
+    aspect-ratio: 1; background: #1e1e38; border-radius: 8px; padding: 3px;
+    position: relative; overflow: hidden; display: flex; flex-direction: column;
+  }
+  .cal-cell.other-month { opacity: 0.3; }
+  .cal-cell.today { border: 1.5px solid #2ecdc4; }
+  .day-num { font-size: 11px; font-weight: 600; color: #e0e0e0; text-align: center; }
+  .day-num.sun { color: #e06040; }
+
+  /* Mode A: Dots + Event pills */
+  .dot-row { display: flex; gap: 2px; justify-content: center; margin-top: auto; }
+  .dot { width: 5px; height: 5px; border-radius: 50%; }
+  .event-pill {
+    height: 10px; border-radius: 3px; margin: 1px 1px 0; padding: 0 3px;
+    font-size: 6px; color: white; font-weight: 600; display: flex; align-items: center;
+    overflow: hidden; white-space: nowrap;
+  }
+
+  /* Mode B: Heatmap + indicator */
+  .heatmap-cell { position: relative; }
+  .heatmap-bg { position: absolute; inset: 0; border-radius: 8px; opacity: 0.2; }
+  .fill-badge {
+    position: absolute; bottom: 2px; right: 2px; font-size: 7px; font-weight: 700;
+    background: rgba(0,0,0,0.4); padding: 1px 3px; border-radius: 3px;
+  }
+
+  /* Mode C: Unit pills progress */
+  .unit-pill {
+    height: 8px; border-radius: 4px; margin: 1px 2px; position: relative;
+    overflow: hidden;
+  }
+  .unit-pill-bg { position: absolute; inset: 0; border-radius: 4px; }
+  .unit-pill-fill { position: absolute; top: 0; bottom: 0; left: 0; border-radius: 4px; }
+
+  /* Mode D: Mini bars */
+  .mini-bars { display: flex; gap: 1px; height: 100%; padding: 2px; align-items: flex-end; }
+  .mini-bar { flex: 1; border-radius: 2px 2px 0 0; min-height: 3px; }
+
+  /* Mode E: Stacked segments */
+  .segment-bar { height: 6px; border-radius: 3px; margin: 1px 2px; }
+
+  /* Pull animation demo */
+  .pull-demo {
+    max-width: 340px; margin: 0 auto; position: relative;
+    background: #111122; border-radius: 16px; overflow: hidden; height: 400px;
+  }
+  .pull-indicator {
+    width: 80px; height: 30px; border-radius: 15px; position: absolute;
+    top: 10px; left: 50%; transform: translateX(-50%); z-index: 10;
+  }
+  .pull-indicator svg { width: 100%; height: 100%; }
+  .pull-content { position: absolute; top: 50px; left: 0; right: 0; bottom: 0; transition: transform 0.1s; }
+  .pull-label { text-align: center; font-size: 10px; color: #888; margin-top: 8px; }
+
+  /* Page indicator */
+  .page-dots { display: flex; gap: 3px; justify-content: center; margin-top: 4px; }
+  .page-dot { width: 4px; height: 4px; border-radius: 50%; background: #444; }
+  .page-dot.active { background: #2ecdc4; }
+
+  .recommend-border { border: 2px solid #50ff90; border-radius: 12px; padding: 4px; }
+</style>
+</head>
+<body>
+
+<h1>Calendar Grid Modes Brainstorming</h1>
+<p class="subtitle">Multi-layout day cell modok + pull-down mode switch</p>
+
+<div class="page-nav">
+  <button class="page-btn active" onclick="showPage(0)">A) Dots+Events</button>
+  <button class="page-btn" onclick="showPage(1)">B) Heatmap</button>
+  <button class="page-btn" onclick="showPage(2)">C) Unit Pills</button>
+  <button class="page-btn" onclick="showPage(3)">D) Mini Bars</button>
+  <button class="page-btn" onclick="showPage(4)">E) Paging</button>
+  <button class="page-btn" onclick="showPage(5)">F) Pull Switch</button>
+  <button class="page-btn" onclick="showPage(6)">G) Switch altern.</button>
+</div>
+
+<!-- ══════════ A) Dots + Events (jelenlegi) ══════════ -->
+<div class="page active" id="page-0">
+<div class="info-box">
+  <b>A) Dots + Event pills (jelenlegi)</b><br>
+  Alul unit pöttyök (szín = unit szín), body-ban event pill-ek (max 2 + overflow).
+</div>
+
+<div class="cal-grid">
+  <div class="cal-header">H</div><div class="cal-header">K</div><div class="cal-header">Sze</div>
+  <div class="cal-header">Cs</div><div class="cal-header">P</div><div class="cal-header">Szo</div>
+  <div class="cal-header sun">V</div>
+
+  <div class="cal-cell"><div class="day-num">1</div><div class="dot-row"><div class="dot" style="background:#e06040;"></div><div class="dot" style="background:#4080d0;"></div></div></div>
+  <div class="cal-cell"><div class="day-num">2</div><div class="dot-row"><div class="dot" style="background:#e06040;"></div></div></div>
+  <div class="cal-cell today"><div class="day-num">3</div><div class="event-pill" style="background:linear-gradient(90deg,#4080d0,#2860a8);">Továbbk.</div><div class="dot-row"><div class="dot" style="background:#e06040;"></div><div class="dot" style="background:#4080d0;"></div><div class="dot" style="background:#50b060;"></div></div></div>
+  <div class="cal-cell"><div class="day-num">4</div><div class="dot-row"><div class="dot" style="background:#e06040;"></div><div class="dot" style="background:#4080d0;"></div></div></div>
+  <div class="cal-cell"><div class="day-num">5</div></div>
+  <div class="cal-cell"><div class="day-num">6</div><div class="dot-row"><div class="dot" style="background:#e06040;"></div></div></div>
+  <div class="cal-cell"><div class="day-num sun">7</div></div>
+
+  <div class="cal-cell"><div class="day-num">8</div><div class="event-pill" style="background:linear-gradient(90deg,#50b060,#388040);">Csapat</div><div class="dot-row"><div class="dot" style="background:#e06040;"></div><div class="dot" style="background:#4080d0;"></div></div></div>
+  <div class="cal-cell"><div class="day-num">9</div><div class="dot-row"><div class="dot" style="background:#e06040;"></div><div class="dot" style="background:#4080d0;"></div></div></div>
+  <div class="cal-cell"><div class="day-num">10</div><div class="dot-row"><div class="dot" style="background:#e06040;"></div><div class="dot" style="background:#4080d0;"></div><div class="dot" style="background:#50b060;"></div></div></div>
+  <div class="cal-cell"><div class="day-num">11</div><div class="dot-row"><div class="dot" style="background:#e06040;"></div></div></div>
+  <div class="cal-cell"><div class="day-num">12</div><div class="event-pill" style="background:linear-gradient(90deg,#e06040,#c04828);">Meeting</div><div class="event-pill" style="background:linear-gradient(90deg,#4080d0,#2860a8);">Továbbk.</div><div class="dot-row"><div class="dot" style="background:#e06040;"></div><div class="dot" style="background:#4080d0;"></div></div></div>
+  <div class="cal-cell"><div class="day-num">13</div></div>
+  <div class="cal-cell"><div class="day-num sun">14</div></div>
+</div>
+
+<div class="info-box" style="margin-top:12px;">
+  <span class="pro"><b>+</b> Egyszerű, tiszta</span><br>
+  <span class="pro"><b>+</b> Event pillek informativak</span><br>
+  <span class="con"><b>-</b> Nem mutatja a betöltöttséget (hány worker van hozzárendelve)</span><br>
+  <span class="con"><b>-</b> Pöttyök kevés infót hordoznak</span>
+</div>
+</div>
+
+<!-- ══════════ B) Heatmap + fill badge ══════════ -->
+<div class="page" id="page-1">
+<div class="info-box">
+  <b>B) Heatmap + indikátor szám</b><br>
+  Háttérszín = betöltöttség (zöld=tele, sárga=részleges, piros=üres). Badge: "3/5" oszlop betöltés.
+</div>
+
+<div class="cal-grid">
+  <div class="cal-header">H</div><div class="cal-header">K</div><div class="cal-header">Sze</div>
+  <div class="cal-header">Cs</div><div class="cal-header">P</div><div class="cal-header">Szo</div>
+  <div class="cal-header sun">V</div>
+
+  <div class="cal-cell heatmap-cell"><div class="heatmap-bg" style="background:#50b060;"></div><div class="day-num">1</div><div class="fill-badge" style="color:#50ff90;">5/5</div></div>
+  <div class="cal-cell heatmap-cell"><div class="heatmap-bg" style="background:#e8a040;"></div><div class="day-num">2</div><div class="fill-badge" style="color:#ffcc00;">2/3</div></div>
+  <div class="cal-cell heatmap-cell today"><div class="heatmap-bg" style="background:#50b060;"></div><div class="day-num">3</div><div class="fill-badge" style="color:#50ff90;">4/4</div></div>
+  <div class="cal-cell heatmap-cell"><div class="heatmap-bg" style="background:#e06040;"></div><div class="day-num">4</div><div class="fill-badge" style="color:#ff6060;">1/5</div></div>
+  <div class="cal-cell"><div class="day-num">5</div></div>
+  <div class="cal-cell heatmap-cell"><div class="heatmap-bg" style="background:#e8a040;"></div><div class="day-num">6</div><div class="fill-badge" style="color:#ffcc00;">3/4</div></div>
+  <div class="cal-cell"><div class="day-num sun">7</div></div>
+
+  <div class="cal-cell heatmap-cell"><div class="heatmap-bg" style="background:#50b060;"></div><div class="day-num">8</div><div class="fill-badge" style="color:#50ff90;">6/6</div></div>
+  <div class="cal-cell heatmap-cell"><div class="heatmap-bg" style="background:#e06040;"></div><div class="day-num">9</div><div class="fill-badge" style="color:#ff6060;">0/4</div></div>
+  <div class="cal-cell heatmap-cell"><div class="heatmap-bg" style="background:#e8a040;"></div><div class="day-num">10</div><div class="fill-badge" style="color:#ffcc00;">3/5</div></div>
+  <div class="cal-cell heatmap-cell"><div class="heatmap-bg" style="background:#50b060;"></div><div class="day-num">11</div><div class="fill-badge" style="color:#50ff90;">2/2</div></div>
+  <div class="cal-cell heatmap-cell"><div class="heatmap-bg" style="background:#e06040;"></div><div class="day-num">12</div><div class="fill-badge" style="color:#ff6060;">1/6</div></div>
+  <div class="cal-cell"><div class="day-num">13</div></div>
+  <div class="cal-cell"><div class="day-num sun">14</div></div>
+</div>
+
+<div class="info-box" style="margin-top:12px;">
+  <span class="pro"><b>+</b> Egy pillantás alatt látható a betöltöttség (szín + szám)</span><br>
+  <span class="pro"><b>+</b> Havi áttekintés: piros napok = figyelem kell</span><br>
+  <span class="con"><b>-</b> Nem mutatja milyen unitok vannak</span><br>
+  <span class="con"><b>-</b> Nem mutatja az eventeket</span>
+</div>
+</div>
+
+<!-- ══════════ C) Unit pills progress ══════════ -->
+<div class="page" id="page-2">
+<div class="info-box">
+  <b>C) Unit pill progress bar</b><br>
+  Minden unit 1 pill. Szürke ha 0 worker. Progress bar: betöltött rész full opacity, betöltetlen félig átlátszó.<br>
+  Amint ≥1 worker van, nincs szürke — az opacity mutatja a betöltöttséget.
+</div>
+
+<div class="cal-grid">
+  <div class="cal-header">H</div><div class="cal-header">K</div><div class="cal-header">Sze</div>
+  <div class="cal-header">Cs</div><div class="cal-header">P</div><div class="cal-header">Szo</div>
+  <div class="cal-header sun">V</div>
+
+  <!-- Day 1: 2 units, both fully assigned -->
+  <div class="cal-cell">
+    <div class="day-num">1</div>
+    <div class="unit-pill"><div class="unit-pill-bg" style="background:rgba(224,96,64,0.3);border-radius:4px;"></div><div class="unit-pill-fill" style="width:100%;background:#e06040;"></div></div>
+    <div class="unit-pill"><div class="unit-pill-bg" style="background:rgba(64,128,208,0.3);border-radius:4px;"></div><div class="unit-pill-fill" style="width:100%;background:#4080d0;"></div></div>
+  </div>
+
+  <!-- Day 2: 1 unit, 60% assigned -->
+  <div class="cal-cell">
+    <div class="day-num">2</div>
+    <div class="unit-pill"><div class="unit-pill-bg" style="background:rgba(224,96,64,0.3);border-radius:4px;"></div><div class="unit-pill-fill" style="width:60%;background:#e06040;"></div></div>
+  </div>
+
+  <!-- Day 3: 3 units, mixed -->
+  <div class="cal-cell today">
+    <div class="day-num">3</div>
+    <div class="unit-pill"><div class="unit-pill-bg" style="background:rgba(224,96,64,0.3);border-radius:4px;"></div><div class="unit-pill-fill" style="width:100%;background:#e06040;"></div></div>
+    <div class="unit-pill"><div class="unit-pill-bg" style="background:rgba(64,128,208,0.3);border-radius:4px;"></div><div class="unit-pill-fill" style="width:40%;background:#4080d0;"></div></div>
+    <div class="unit-pill"><div class="unit-pill-bg" style="background:rgba(80,176,96,0.3);border-radius:4px;"></div><div class="unit-pill-fill" style="width:80%;background:#50b060;"></div></div>
+  </div>
+
+  <!-- Day 4: 2 units, one grey (0 workers) -->
+  <div class="cal-cell">
+    <div class="day-num">4</div>
+    <div class="unit-pill"><div class="unit-pill-bg" style="background:rgba(224,96,64,0.3);border-radius:4px;"></div><div class="unit-pill-fill" style="width:50%;background:#e06040;"></div></div>
+    <div class="unit-pill"><div class="unit-pill-bg" style="background:rgba(128,128,128,0.2);border-radius:4px;"></div><div class="unit-pill-fill" style="width:0%;background:#888;"></div></div>
+  </div>
+
+  <div class="cal-cell"><div class="day-num">5</div></div>
+
+  <!-- Day 6: 1 unit fully grey -->
+  <div class="cal-cell">
+    <div class="day-num">6</div>
+    <div class="unit-pill"><div class="unit-pill-bg" style="background:rgba(128,128,128,0.15);border-radius:4px;"></div></div>
+  </div>
+
+  <div class="cal-cell"><div class="day-num sun">7</div></div>
+
+  <!-- Row 2 -->
+  <div class="cal-cell">
+    <div class="day-num">8</div>
+    <div class="unit-pill"><div class="unit-pill-bg" style="background:rgba(224,96,64,0.3);border-radius:4px;"></div><div class="unit-pill-fill" style="width:100%;background:#e06040;"></div></div>
+    <div class="unit-pill"><div class="unit-pill-bg" style="background:rgba(64,128,208,0.3);border-radius:4px;"></div><div class="unit-pill-fill" style="width:100%;background:#4080d0;"></div></div>
+    <div class="unit-pill"><div class="unit-pill-bg" style="background:rgba(80,176,96,0.3);border-radius:4px;"></div><div class="unit-pill-fill" style="width:100%;background:#50b060;"></div></div>
+  </div>
+  <div class="cal-cell">
+    <div class="day-num">9</div>
+    <div class="unit-pill"><div class="unit-pill-bg" style="background:rgba(128,128,128,0.15);border-radius:4px;"></div></div>
+    <div class="unit-pill"><div class="unit-pill-bg" style="background:rgba(128,128,128,0.15);border-radius:4px;"></div></div>
+  </div>
+  <div class="cal-cell"><div class="day-num">10</div><div class="unit-pill"><div class="unit-pill-bg" style="background:rgba(224,96,64,0.3);border-radius:4px;"></div><div class="unit-pill-fill" style="width:75%;background:#e06040;"></div></div></div>
+  <div class="cal-cell"><div class="day-num">11</div><div class="unit-pill"><div class="unit-pill-bg" style="background:rgba(224,96,64,0.3);border-radius:4px;"></div><div class="unit-pill-fill" style="width:100%;background:#e06040;"></div></div></div>
+  <div class="cal-cell"><div class="day-num">12</div><div class="unit-pill"><div class="unit-pill-bg" style="background:rgba(224,96,64,0.3);border-radius:4px;"></div><div class="unit-pill-fill" style="width:33%;background:#e06040;"></div></div><div class="unit-pill"><div class="unit-pill-bg" style="background:rgba(64,128,208,0.3);border-radius:4px;"></div><div class="unit-pill-fill" style="width:20%;background:#4080d0;"></div></div></div>
+  <div class="cal-cell"><div class="day-num">13</div></div>
+  <div class="cal-cell"><div class="day-num sun">14</div></div>
+</div>
+
+<div class="info-box" style="margin-top:12px;">
+  <span class="pro"><b>+</b> Mutatja MELYIK unit van ÉS mennyire betöltött</span><br>
+  <span class="pro"><b>+</b> Szürke = 0 worker, szín = van worker, progress = betöltöttség</span><br>
+  <span class="pro"><b>+</b> Információ-gazdag de kompakt</span><br>
+  <span class="con"><b>-</b> Sok unit → nem fér el (paging kell)</span><br>
+  <span class="con"><b>-</b> Event nem látszik közvetlenül</span>
+</div>
+</div>
+
+<!-- ══════════ D) Mini Bars ══════════ -->
+<div class="page" id="page-3">
+<div class="info-box">
+  <b>D) Mini Bars</b><br>
+  Oszloponként egy vékony bar, magassága = betöltöttség %. Szín = unit/oszlop szín. Mint egy mini bar chart.
+</div>
+
+<div class="cal-grid">
+  <div class="cal-header">H</div><div class="cal-header">K</div><div class="cal-header">Sze</div>
+  <div class="cal-header">Cs</div><div class="cal-header">P</div><div class="cal-header">Szo</div>
+  <div class="cal-header sun">V</div>
+
+  <div class="cal-cell"><div class="day-num">1</div><div class="mini-bars"><div class="mini-bar" style="height:100%;background:#e06040;"></div><div class="mini-bar" style="height:100%;background:#4080d0;"></div><div class="mini-bar" style="height:60%;background:#50b060;"></div></div></div>
+  <div class="cal-cell"><div class="day-num">2</div><div class="mini-bars"><div class="mini-bar" style="height:80%;background:#e06040;"></div><div class="mini-bar" style="height:40%;background:#4080d0;"></div></div></div>
+  <div class="cal-cell today"><div class="day-num">3</div><div class="mini-bars"><div class="mini-bar" style="height:100%;background:#e06040;"></div><div class="mini-bar" style="height:100%;background:#4080d0;"></div><div class="mini-bar" style="height:100%;background:#50b060;"></div><div class="mini-bar" style="height:50%;background:#9060c0;"></div></div></div>
+  <div class="cal-cell"><div class="day-num">4</div><div class="mini-bars"><div class="mini-bar" style="height:20%;background:#e06040;"></div><div class="mini-bar" style="height:0%;background:#888;border:1px dashed #444;"></div></div></div>
+  <div class="cal-cell"><div class="day-num">5</div></div>
+  <div class="cal-cell"><div class="day-num">6</div><div class="mini-bars"><div class="mini-bar" style="height:0%;background:#888;border:1px dashed #444;min-height:8px;"></div></div></div>
+  <div class="cal-cell"><div class="day-num sun">7</div></div>
+
+  <div class="cal-cell"><div class="day-num">8</div><div class="mini-bars"><div class="mini-bar" style="height:100%;background:#e06040;"></div><div class="mini-bar" style="height:100%;background:#4080d0;"></div></div></div>
+  <div class="cal-cell"><div class="day-num">9</div><div class="mini-bars"><div class="mini-bar" style="height:0%;background:#888;border:1px dashed #444;min-height:8px;"></div><div class="mini-bar" style="height:0%;background:#888;border:1px dashed #444;min-height:8px;"></div></div></div>
+  <div class="cal-cell"><div class="day-num">10</div><div class="mini-bars"><div class="mini-bar" style="height:70%;background:#e06040;"></div><div class="mini-bar" style="height:100%;background:#4080d0;"></div><div class="mini-bar" style="height:30%;background:#50b060;"></div></div></div>
+  <div class="cal-cell"><div class="day-num">11</div><div class="mini-bars"><div class="mini-bar" style="height:100%;background:#e06040;"></div></div></div>
+  <div class="cal-cell"><div class="day-num">12</div><div class="mini-bars"><div class="mini-bar" style="height:40%;background:#e06040;"></div><div class="mini-bar" style="height:20%;background:#4080d0;"></div><div class="mini-bar" style="height:80%;background:#50b060;"></div><div class="mini-bar" style="height:60%;background:#9060c0;"></div><div class="mini-bar" style="height:100%;background:#d4a040;"></div></div></div>
+  <div class="cal-cell"><div class="day-num">13</div></div>
+  <div class="cal-cell"><div class="day-num sun">14</div></div>
+</div>
+
+<div class="info-box" style="margin-top:12px;">
+  <span class="pro"><b>+</b> Mini Gantt érzés — oszlopok és betöltöttségük látszik</span><br>
+  <span class="pro"><b>+</b> Sok oszlop is elfér (vékony barok)</span><br>
+  <span class="pro"><b>+</b> Vizuálisan erős — egy pillantásra piros napok kitűnnek</span><br>
+  <span class="con"><b>-</b> Oszlop szín = unit szín, nem egyedi oszlopszín</span><br>
+  <span class="con"><b>-</b> Event nem látszik</span>
+</div>
+</div>
+
+<!-- ══════════ E) Paging ══════════ -->
+<div class="page" id="page-4">
+<div class="info-box">
+  <b>E) Paging megoldás</b><br>
+  Ha több tartalom van mint amennyi a cellába fér, lapozás szükséges.<br>
+  Opciók: page dots (alul), tap-to-cycle, auto-page (timer).
+</div>
+
+<div class="section-title">Page dots alul</div>
+<div style="max-width:200px;margin:0 auto;">
+  <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:3px;">
+    <div class="cal-cell" style="aspect-ratio:1;">
+      <div class="day-num">3</div>
+      <div class="unit-pill"><div class="unit-pill-bg" style="background:rgba(224,96,64,0.3);border-radius:4px;"></div><div class="unit-pill-fill" style="width:60%;background:#e06040;"></div></div>
+      <div class="unit-pill"><div class="unit-pill-bg" style="background:rgba(64,128,208,0.3);border-radius:4px;"></div><div class="unit-pill-fill" style="width:100%;background:#4080d0;"></div></div>
+      <div class="page-dots"><div class="page-dot active"></div><div class="page-dot"></div></div>
+    </div>
+    <div class="cal-cell" style="aspect-ratio:1;">
+      <div class="day-num">3</div>
+      <div class="unit-pill"><div class="unit-pill-bg" style="background:rgba(80,176,96,0.3);border-radius:4px;"></div><div class="unit-pill-fill" style="width:80%;background:#50b060;"></div></div>
+      <div class="event-pill" style="background:linear-gradient(90deg,#4080d0,#2860a8);">Továbbk.</div>
+      <div class="page-dots"><div class="page-dot"></div><div class="page-dot active"></div></div>
+    </div>
+    <div class="cal-cell" style="aspect-ratio:1;border:1px solid #50ff90;">
+      <div class="day-num">3</div>
+      <div style="font-size:7px;color:#50ff90;text-align:center;margin-top:4px;">← tap to cycle</div>
+      <div style="font-size:6px;color:#888;text-align:center;margin-top:2px;">interferencia: tap = fast card?</div>
+    </div>
+  </div>
+</div>
+
+<div class="info-box" style="margin-top:12px;">
+  <b>Paging interferencia megoldás:</b><br>
+  &bull; <b>Tap = fast card</b> (jelenlegi viselkedés marad)<br>
+  &bull; <b>Paging = automatikus timer</b> (3mp-ként lapoz, nincs kézi tap-page)<br>
+  &bull; VAGY: <b>double-tap = fast card</b>, single-tap = page cycle<br>
+  &bull; VAGY: <b>page dots nem kellenek</b> — a mode switch (pull-down) cseréli a teljes layout-ot, nem a cellán belüli tartalmat
+</div>
+</div>
+
+<!-- ══════════ F) Pull-down mode switch ══════════ -->
+<div class="page" id="page-5">
+<div class="info-box">
+  <b>F) Pull-down mode switch</b><br>
+  A roster app mintájára: user lefele húzza a naptárat → pill animáció → mode vált.<br>
+  A pill border-je rajzolódik ki a húzás arányában, kitöltődik, és visszapattan.
+</div>
+
+<div class="section-title">Pull-down animáció fázisok</div>
+
+<div style="display:flex;gap:12px;justify-content:center;flex-wrap:wrap;margin-bottom:16px;">
+  <!-- Phase 1: 0% -->
+  <div style="text-align:center;">
+    <div style="width:80px;height:30px;border:2px solid #333;border-radius:15px;position:relative;">
+      <span style="position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:9px;color:#555;">Dots</span>
+    </div>
+    <div style="font-size:8px;color:#666;margin-top:4px;">0% — nyugalmi</div>
+  </div>
+
+  <!-- Phase 2: 30% -->
+  <div style="text-align:center;">
+    <div style="width:80px;height:30px;border-radius:15px;position:relative;overflow:hidden;">
+      <svg width="80" height="30" viewBox="0 0 80 30">
+        <rect x="1" y="1" width="78" height="28" rx="14" fill="none" stroke="#333" stroke-width="2"/>
+        <rect x="1" y="1" width="78" height="28" rx="14" fill="none" stroke="url(#grad1)" stroke-width="2.5" stroke-dasharray="170" stroke-dashoffset="119"/>
+        <defs><linearGradient id="grad1"><stop offset="0%" stop-color="#2ECDC4"/><stop offset="100%" stop-color="#29ABE2"/></linearGradient></defs>
+      </svg>
+      <span style="position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:9px;color:#29ABE2;">Heatmap</span>
+    </div>
+    <div style="font-size:8px;color:#666;margin-top:4px;">30% — húzás</div>
+  </div>
+
+  <!-- Phase 3: 70% -->
+  <div style="text-align:center;">
+    <div style="width:80px;height:30px;border-radius:15px;position:relative;overflow:hidden;">
+      <svg width="80" height="30" viewBox="0 0 80 30">
+        <rect x="1" y="1" width="78" height="28" rx="14" fill="none" stroke="#333" stroke-width="2"/>
+        <rect x="1" y="1" width="78" height="28" rx="14" fill="none" stroke="url(#grad1)" stroke-width="2.5" stroke-dasharray="170" stroke-dashoffset="51"/>
+      </svg>
+      <span style="position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:9px;color:#29ABE2;">Heatmap</span>
+    </div>
+    <div style="font-size:8px;color:#666;margin-top:4px;">70% — közel</div>
+  </div>
+
+  <!-- Phase 4: 100% triggered -->
+  <div style="text-align:center;">
+    <div style="width:80px;height:30px;border-radius:15px;position:relative;overflow:hidden;background:linear-gradient(90deg,#2ECDC4,#29ABE2);transform:scale(1.1);">
+      <span style="position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:9px;color:white;font-weight:700;">Heatmap</span>
+    </div>
+    <div style="font-size:8px;color:#50ff90;margin-top:4px;">100% — VÁLTÁS!</div>
+  </div>
+</div>
+
+<div class="section-title">Mode sorrend (ciklikus)</div>
+<div style="display:flex;align-items:center;justify-content:center;gap:6px;flex-wrap:wrap;margin-bottom:16px;">
+  <div style="background:#333;padding:4px 10px;border-radius:8px;font-size:10px;font-weight:600;border:1px solid #2ecdc4;">Dots+Events</div>
+  <span style="color:#2ecdc4;">→</span>
+  <div style="background:#333;padding:4px 10px;border-radius:8px;font-size:10px;font-weight:600;">Heatmap</div>
+  <span style="color:#2ecdc4;">→</span>
+  <div style="background:#333;padding:4px 10px;border-radius:8px;font-size:10px;font-weight:600;">Unit Pills</div>
+  <span style="color:#2ecdc4;">→</span>
+  <div style="background:#333;padding:4px 10px;border-radius:8px;font-size:10px;font-weight:600;">Mini Bars</div>
+  <span style="color:#2ecdc4;">→</span>
+  <div style="background:#333;padding:4px 10px;border-radius:8px;font-size:10px;font-weight:600;border:1px solid #2ecdc4;">Dots+Events</div>
+</div>
+
+<div class="info-box">
+  <b>Roster app animáció adaptálása Flutter-re:</b><br><br>
+  &bull; <b>GestureDetector/Listener</b> vertical drag → SharedValue-szerű ValueNotifier a pull progress-hez<br>
+  &bull; <b>CustomPaint</b> a pill outline rajzoláshoz (PathMetric + progress alapú stroke)<br>
+  &bull; <b>AnimationController</b> a spring-back animációhoz (54px trigger, spring damping:20, stiffness:280)<br>
+  &bull; <b>Pill pozíció:</b> a header card mögött rejtve, a naptár felett megjelenik ahogy húzzák<br>
+  &bull; <b>Pill szöveg:</b> a KÖVETKEZŐ mód neve (nem a jelenlegi)<br>
+  &bull; <b>failOffsetX:</b> ha horizontálisan mozdul 20px+ → horizontal swipe veszi át (hónap váltás)
+</div>
+</div>
+
+<!-- ══════════ G) Switch Alternativák ══════════ -->
+<div class="page" id="page-6">
+<div class="info-box">
+  <b>Mode switch alternatívák</b> — pull-jump back mechanizmus marad, de mi jelenik meg az animált pill HELYETT?
+</div>
+
+<!-- Option 1: Icon morph -->
+<div class="section-title">1) Icon morph — ikon jelenik meg a pull közben</div>
+<div style="display:flex;gap:16px;justify-content:center;align-items:flex-end;margin-bottom:16px;">
+  <div style="text-align:center;">
+    <div style="width:44px;height:44px;border-radius:50%;background:#1e1e38;border:2px solid #333;display:flex;align-items:center;justify-content:center;">
+      <span style="font-size:18px;opacity:0.3;">●</span>
+    </div>
+    <div style="font-size:8px;color:#666;margin-top:4px;">0% pull</div>
+  </div>
+  <div style="text-align:center;">
+    <div style="width:44px;height:44px;border-radius:50%;background:#1e1e38;border:2px solid #2ecdc4;display:flex;align-items:center;justify-content:center;">
+      <span style="font-size:18px;opacity:0.6;color:#2ecdc4;">▥</span>
+    </div>
+    <div style="font-size:8px;color:#888;margin-top:4px;">50% pull</div>
+  </div>
+  <div style="text-align:center;">
+    <div style="width:44px;height:44px;border-radius:50%;background:linear-gradient(135deg,#2ecdc4,#29abe2);display:flex;align-items:center;justify-content:center;transform:scale(1.15);">
+      <span style="font-size:18px;color:white;">▥</span>
+    </div>
+    <div style="font-size:8px;color:#50ff90;margin-top:4px;">100% VÁLT!</div>
+  </div>
+</div>
+<div style="font-size:10px;color:#888;text-align:center;margin-bottom:16px;">
+  Kör ikon: a <b>következő mód ikonja</b> rajzolódik ki. Kitöltés = gradient fill. Grid statikus.
+</div>
+
+<!-- Option 2: Progress ring -->
+<div class="section-title">2) Progress ring — körkörös progress a header card alatt</div>
+<div style="display:flex;gap:16px;justify-content:center;align-items:flex-end;margin-bottom:16px;">
+  <div style="text-align:center;">
+    <svg width="44" height="44" viewBox="0 0 44 44">
+      <circle cx="22" cy="22" r="18" fill="none" stroke="#333" stroke-width="3"/>
+      <circle cx="22" cy="22" r="18" fill="none" stroke="#2ecdc4" stroke-width="3" stroke-dasharray="113" stroke-dashoffset="113" stroke-linecap="round"/>
+      <text x="22" y="26" text-anchor="middle" fill="#555" font-size="9" font-weight="600">●</text>
+    </svg>
+    <div style="font-size:8px;color:#666;margin-top:2px;">0%</div>
+  </div>
+  <div style="text-align:center;">
+    <svg width="44" height="44" viewBox="0 0 44 44">
+      <circle cx="22" cy="22" r="18" fill="none" stroke="#333" stroke-width="3"/>
+      <circle cx="22" cy="22" r="18" fill="none" stroke="#2ecdc4" stroke-width="3" stroke-dasharray="113" stroke-dashoffset="56" stroke-linecap="round" transform="rotate(-90 22 22)"/>
+      <text x="22" y="26" text-anchor="middle" fill="#2ecdc4" font-size="9" font-weight="600">▥</text>
+    </svg>
+    <div style="font-size:8px;color:#888;margin-top:2px;">50%</div>
+  </div>
+  <div style="text-align:center;">
+    <svg width="50" height="50" viewBox="0 0 50 50">
+      <circle cx="25" cy="25" r="20" fill="url(#ringGrad)" opacity="0.9"/>
+      <circle cx="25" cy="25" r="20" fill="none" stroke="white" stroke-width="2" opacity="0.3"/>
+      <text x="25" y="29" text-anchor="middle" fill="white" font-size="10" font-weight="700">▥</text>
+      <defs><linearGradient id="ringGrad"><stop offset="0%" stop-color="#2ecdc4"/><stop offset="100%" stop-color="#29abe2"/></linearGradient></defs>
+    </svg>
+    <div style="font-size:8px;color:#50ff90;margin-top:2px;">100%!</div>
+  </div>
+</div>
+<div style="font-size:10px;color:#888;text-align:center;margin-bottom:16px;">
+  Kör progress indicator: stroke rajzolódik ki. Közepén a mód ikon/neve. Grid statikus.
+</div>
+
+<!-- Option 3: Slide-in label bar -->
+<div class="section-title">3) Slide-in label sáv — a grid és header card közé csúszik be</div>
+<div style="max-width:300px;margin:0 auto 16px;">
+  <div style="background:#1e1e38;border-radius:12px;overflow:hidden;">
+    <!-- Header card mockup -->
+    <div style="background:#252545;padding:8px;border-bottom:1px solid #333;">
+      <div style="display:flex;gap:6px;justify-content:center;">
+        <div style="padding:3px 10px;background:linear-gradient(90deg,#2ecdc4,#29abe2);border-radius:12px;font-size:9px;font-weight:700;color:white;">Shift</div>
+        <div style="padding:3px 10px;border:1px solid #444;border-radius:12px;font-size:9px;color:#888;">List</div>
+        <div style="padding:3px 10px;border:1px solid #444;border-radius:12px;font-size:9px;color:#888;">Worker</div>
+        <div style="padding:3px 10px;border:1px solid #444;border-radius:12px;font-size:9px;color:#888;">Event</div>
+      </div>
+    </div>
+    <!-- Slide-in label (appears on pull) -->
+    <div style="background:linear-gradient(90deg,#2ecdc4,#29abe2);padding:4px 12px;display:flex;align-items:center;justify-content:space-between;">
+      <span style="font-size:10px;color:white;font-weight:700;">Heatmap mód</span>
+      <span style="font-size:8px;color:rgba(255,255,255,0.6);">2/4</span>
+    </div>
+    <!-- Grid peek -->
+    <div style="padding:6px;">
+      <div style="display:grid;grid-template-columns:repeat(7,1fr);gap:2px;">
+        <div style="aspect-ratio:1;background:#222;border-radius:4px;"></div>
+        <div style="aspect-ratio:1;background:#222;border-radius:4px;"></div>
+        <div style="aspect-ratio:1;background:#222;border-radius:4px;"></div>
+        <div style="aspect-ratio:1;background:#222;border-radius:4px;"></div>
+        <div style="aspect-ratio:1;background:#222;border-radius:4px;"></div>
+        <div style="aspect-ratio:1;background:#222;border-radius:4px;"></div>
+        <div style="aspect-ratio:1;background:#222;border-radius:4px;"></div>
+      </div>
+    </div>
+  </div>
+</div>
+<div style="font-size:10px;color:#888;text-align:center;margin-bottom:16px;">
+  Pull → sáv kicsúszik: <b>következő mód neve + szám</b>. Release → sáv visszacsúszik, tartalom vált. Grid statikus.
+</div>
+
+<!-- Option 4: Cell ripple -->
+<div class="section-title">4) Cell ripple — a cellák tartalma hullámszerűen vált</div>
+<div style="max-width:300px;margin:0 auto 16px;">
+  <div style="display:grid;grid-template-columns:repeat(7,1fr);gap:2px;">
+    <!-- Old mode cells (fading) -->
+    <div style="aspect-ratio:1;background:#1e1e38;border-radius:4px;opacity:0.3;display:flex;align-items:center;justify-content:center;"><div style="width:4px;height:4px;border-radius:50%;background:#e06040;"></div></div>
+    <div style="aspect-ratio:1;background:#1e1e38;border-radius:4px;opacity:0.3;display:flex;align-items:center;justify-content:center;"><div style="width:4px;height:4px;border-radius:50%;background:#4080d0;"></div></div>
+    <!-- Transition cells -->
+    <div style="aspect-ratio:1;background:rgba(46,205,196,0.15);border-radius:4px;border:1px solid #2ecdc4;"></div>
+    <div style="aspect-ratio:1;background:rgba(46,205,196,0.1);border-radius:4px;border:1px solid rgba(46,205,196,0.5);"></div>
+    <!-- New mode cells -->
+    <div style="aspect-ratio:1;background:rgba(80,176,96,0.2);border-radius:4px;display:flex;align-items:flex-end;justify-content:center;padding:2px;"><div style="width:60%;height:70%;background:#50b060;border-radius:2px;"></div></div>
+    <div style="aspect-ratio:1;background:rgba(224,96,64,0.2);border-radius:4px;display:flex;align-items:flex-end;justify-content:center;padding:2px;"><div style="width:60%;height:40%;background:#e06040;border-radius:2px;"></div></div>
+    <div style="aspect-ratio:1;background:rgba(64,128,208,0.2);border-radius:4px;display:flex;align-items:flex-end;justify-content:center;padding:2px;"><div style="width:60%;height:90%;background:#4080d0;border-radius:2px;"></div></div>
+  </div>
+</div>
+<div style="font-size:10px;color:#888;text-align:center;margin-bottom:16px;">
+  Pull trigger után: <b>fényhullám</b> bal felső sarokból indul, ahol áthalad, ott vált a tartalom. ~400ms teljes grid.
+</div>
+
+<!-- Option 5: Flip card -->
+<div class="section-title">5) Flip — a grid egészben "megfordul"</div>
+<div style="display:flex;gap:16px;justify-content:center;margin-bottom:16px;">
+  <div style="text-align:center;">
+    <div style="width:80px;height:60px;background:#1e1e38;border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:9px;color:#888;">Dots mód</div>
+    <div style="font-size:8px;color:#666;margin-top:4px;">Elölnézet</div>
+  </div>
+  <div style="font-size:16px;color:#2ecdc4;display:flex;align-items:center;">↻</div>
+  <div style="text-align:center;">
+    <div style="width:80px;height:60px;background:#1e1e38;border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:9px;color:#888;transform:scaleX(0.3);">flip...</div>
+    <div style="font-size:8px;color:#666;margin-top:4px;">Átmenet</div>
+  </div>
+  <div style="font-size:16px;color:#2ecdc4;display:flex;align-items:center;">→</div>
+  <div style="text-align:center;">
+    <div style="width:80px;height:60px;background:#1e1e38;border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:9px;color:#2ecdc4;">Heatmap mód</div>
+    <div style="font-size:8px;color:#50ff90;margin-top:4px;">Hátoldal</div>
+  </div>
+</div>
+<div style="font-size:10px;color:#888;text-align:center;margin-bottom:16px;">
+  A teljes grid 3D flipet csinál (Y tengelyen forog). Eleje = régi mód, hátulja = új mód. ~350ms.
+</div>
+
+<!-- Option 6: No visual indicator — just content swap -->
+<div class="section-title">6) Nincs indikátor — pull trigger után azonnali váltás</div>
+<div style="font-size:11px;color:#888;text-align:center;margin-bottom:16px;">
+  Pull-down + release → tartalom azonnal vált (crossfade 200ms).<br>
+  A mód neve röviden megjelenik toast-ként a grid felett ("Heatmap" felirat, 1mp fade out).<br>
+  <b>Legegyszerűbb implementáció.</b>
+</div>
+
+<!-- Comparison table -->
+<div class="section-title">Összehasonlítás</div>
+<div style="font-size:10px;line-height:1.8;">
+<table style="width:100%;border-collapse:collapse;">
+<tr style="border-bottom:1px solid #333;">
+  <td style="padding:4px;color:#7eb8ff;font-weight:600;">Opció</td>
+  <td style="padding:4px;color:#7eb8ff;">Grid mozog?</td>
+  <td style="padding:4px;color:#7eb8ff;">Vizuális feedback</td>
+  <td style="padding:4px;color:#7eb8ff;">Komplexitás</td>
+</tr>
+<tr style="border-bottom:1px solid #222;">
+  <td style="padding:4px;">F) Pill (roster)</td>
+  <td style="padding:4px;">Igen ↓</td>
+  <td style="padding:4px;color:#50ff90;">★★★★★</td>
+  <td style="padding:4px;color:#ff6060;">Magas</td>
+</tr>
+<tr style="border-bottom:1px solid #222;">
+  <td style="padding:4px;">1) Icon morph</td>
+  <td style="padding:4px;">Nem</td>
+  <td style="padding:4px;color:#50ff90;">★★★★</td>
+  <td style="padding:4px;color:#ffcc00;">Közepes</td>
+</tr>
+<tr style="border-bottom:1px solid #222;">
+  <td style="padding:4px;">2) Progress ring</td>
+  <td style="padding:4px;">Nem</td>
+  <td style="padding:4px;color:#50ff90;">★★★★</td>
+  <td style="padding:4px;color:#ffcc00;">Közepes</td>
+</tr>
+<tr style="border-bottom:1px solid #222;">
+  <td style="padding:4px;">3) Slide-in label</td>
+  <td style="padding:4px;">Nem</td>
+  <td style="padding:4px;color:#50ff90;">★★★</td>
+  <td style="padding:4px;color:#50ff90;">Alacsony</td>
+</tr>
+<tr style="border-bottom:1px solid #222;">
+  <td style="padding:4px;">4) Cell ripple</td>
+  <td style="padding:4px;">Nem</td>
+  <td style="padding:4px;color:#50ff90;">★★★★★</td>
+  <td style="padding:4px;color:#ff6060;">Magas</td>
+</tr>
+<tr style="border-bottom:1px solid #222;">
+  <td style="padding:4px;">5) Grid flip</td>
+  <td style="padding:4px;">Nem (forog)</td>
+  <td style="padding:4px;color:#50ff90;">★★★★</td>
+  <td style="padding:4px;color:#ffcc00;">Közepes</td>
+</tr>
+<tr>
+  <td style="padding:4px;">6) Toast + crossfade</td>
+  <td style="padding:4px;">Nem</td>
+  <td style="padding:4px;color:#50ff90;">★★</td>
+  <td style="padding:4px;color:#50ff90;">Alacsony</td>
+</tr>
+</table>
+</div>
+
+<div class="info-box" style="margin-top:12px;">
+  <b>Javaslatom:</b> <b>3) Slide-in label</b> + <b>crossfade a cellákra</b>.<br>
+  Pull-down → label sáv kicsúszik (mód neve + "2/4") → release → label visszacsúszik, cellák crossfade-elnek.<br>
+  Grid statikus, nincs displacement, egyszerű implementáció, de informatív.
+</div>
+</div>
+
+<script>
+function showPage(idx) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.page-btn').forEach(b => b.classList.remove('active'));
+  document.getElementById('page-' + idx).classList.add('active');
+  document.querySelectorAll('.page-btn')[idx].classList.add('active');
+}
+</script>
+</body>
+</html>

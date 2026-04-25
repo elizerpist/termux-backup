@@ -1,0 +1,338 @@
+<h2>Napszin megjelenites a worker mini naptarban</h2>
+<p class="subtitle">Hogyan ferjen el a napszin jeloles es a skill chipek egyutt?</p>
+
+<div class="cards">
+
+  <!-- Option A: Background tint -->
+  <div class="card" data-choice="a" onclick="toggleSelect(this)">
+    <div class="card-image" style="padding:16px; background:#1a1a2e;">
+      <div style="display:grid; grid-template-columns: repeat(7, 1fr); gap:4px; max-width:420px; margin:0 auto;">
+        <div style="font-size:9px;color:#888;text-align:center;">H</div>
+        <div style="font-size:9px;color:#888;text-align:center;">K</div>
+        <div style="font-size:9px;color:#888;text-align:center;">Sz</div>
+        <div style="font-size:9px;color:#888;text-align:center;">Cs</div>
+        <div style="font-size:9px;color:#888;text-align:center;">P</div>
+        <div style="font-size:9px;color:#888;text-align:center;">Szo</div>
+        <div style="font-size:9px;color:#888;text-align:center;">V</div>
+
+        <div style="background:#f2f3f4;border-radius:6px;padding:3px;min-height:56px;">
+          <div style="font-size:8px;color:#888;">1</div>
+        </div>
+        <div style="background:#f2f3f4;border-radius:6px;padding:3px;min-height:56px;">
+          <div style="font-size:8px;color:#888;">2</div>
+        </div>
+        <div style="background:rgba(76,175,80,0.15);border-radius:6px;padding:3px;min-height:56px;border:1px solid rgba(76,175,80,0.3);">
+          <div style="font-size:8px;color:#4CAF50;font-weight:700;">3</div>
+          <div style="height:12px;background:#5B8DEF;border-radius:99px;margin-top:2px;"></div>
+          <div style="height:12px;background:rgba(91,141,239,0.18);border:0.5px solid rgba(91,141,239,0.4);border-radius:99px;margin-top:2px;"></div>
+        </div>
+        <div style="background:rgba(255,193,7,0.12);border-radius:6px;padding:3px;min-height:56px;border:1px solid rgba(255,193,7,0.25);">
+          <div style="font-size:8px;color:#F9A825;font-weight:700;">4</div>
+          <div style="height:12px;background:#FF7043;border-radius:99px;margin-top:2px;"></div>
+        </div>
+        <div style="background:#f8f9fa;border-radius:6px;padding:3px;min-height:56px;">
+          <div style="font-size:8px;color:#888;">5</div>
+          <div style="height:12px;background:#AB47BC;border-radius:99px;margin-top:2px;"></div>
+          <div style="height:12px;background:rgba(171,71,188,0.18);border:0.5px solid rgba(171,71,188,0.4);border-radius:99px;margin-top:2px;"></div>
+        </div>
+        <div style="background:#f2f3f4;border-radius:6px;padding:3px;min-height:56px;">
+          <div style="font-size:8px;color:#888;">6</div>
+        </div>
+        <div style="background:rgba(244,67,54,0.12);border-radius:6px;padding:3px;min-height:56px;border:1px solid rgba(244,67,54,0.25);">
+          <div style="font-size:8px;color:#E53935;font-weight:700;">7</div>
+          <div style="font-size:7px;color:#E53935;font-weight:600;text-align:center;margin-top:12px;">SZ</div>
+        </div>
+
+        <div style="background:rgba(76,175,80,0.15);border-radius:6px;padding:3px;min-height:56px;border:1px solid rgba(76,175,80,0.3);">
+          <div style="font-size:8px;color:#4CAF50;font-weight:700;">8</div>
+          <div style="height:12px;background:#5B8DEF;border-radius:99px;margin-top:2px;"></div>
+        </div>
+        <div style="background:rgba(76,175,80,0.15);border-radius:6px;padding:3px;min-height:56px;border:1px solid rgba(76,175,80,0.3);">
+          <div style="font-size:8px;color:#4CAF50;font-weight:700;">9</div>
+          <div style="height:12px;background:#FF7043;border-radius:99px;margin-top:2px;"></div>
+          <div style="height:12px;background:rgba(255,112,67,0.18);border:0.5px solid rgba(255,112,67,0.4);border-radius:99px;margin-top:2px;"></div>
+        </div>
+        <div style="background:#f8f9fa;border-radius:6px;padding:3px;min-height:56px;">
+          <div style="font-size:8px;color:#888;">10</div>
+          <div style="height:12px;background:#AB47BC;border-radius:99px;margin-top:2px;"></div>
+        </div>
+        <div style="background:rgba(255,193,7,0.12);border-radius:6px;padding:3px;min-height:56px;border:1px solid rgba(255,193,7,0.25);">
+          <div style="font-size:8px;color:#F9A825;font-weight:700;">11</div>
+        </div>
+        <div style="background:#f2f3f4;border-radius:6px;padding:3px;min-height:56px;">
+          <div style="font-size:8px;color:#888;">12</div>
+        </div>
+        <div style="background:rgba(244,67,54,0.12);border-radius:6px;padding:3px;min-height:56px;border:1px solid rgba(244,67,54,0.25);">
+          <div style="font-size:8px;color:#E53935;font-weight:700;">13</div>
+          <div style="font-size:7px;color:#E53935;font-weight:600;text-align:center;margin-top:12px;">TP</div>
+        </div>
+        <div style="background:rgba(244,67,54,0.12);border-radius:6px;padding:3px;min-height:56px;border:1px solid rgba(244,67,54,0.25);">
+          <div style="font-size:8px;color:#E53935;font-weight:700;">14</div>
+          <div style="font-size:7px;color:#E53935;font-weight:600;text-align:center;margin-top:12px;">TP</div>
+        </div>
+      </div>
+    </div>
+    <div class="card-body">
+      <h3>A) Hatterszin tint</h3>
+      <p>A cella teljes hattere kapja a szint (halvany zold/sarga/piros). Chipek rajta maradnak. Piros napnal chip-ek eltunnek, rovid jelzes (SZ/TP).</p>
+    </div>
+  </div>
+
+  <!-- Option B: Left border stripe -->
+  <div class="card" data-choice="b" onclick="toggleSelect(this)">
+    <div class="card-image" style="padding:16px; background:#1a1a2e;">
+      <div style="display:grid; grid-template-columns: repeat(7, 1fr); gap:4px; max-width:420px; margin:0 auto;">
+        <div style="font-size:9px;color:#888;text-align:center;">H</div>
+        <div style="font-size:9px;color:#888;text-align:center;">K</div>
+        <div style="font-size:9px;color:#888;text-align:center;">Sz</div>
+        <div style="font-size:9px;color:#888;text-align:center;">Cs</div>
+        <div style="font-size:9px;color:#888;text-align:center;">P</div>
+        <div style="font-size:9px;color:#888;text-align:center;">Szo</div>
+        <div style="font-size:9px;color:#888;text-align:center;">V</div>
+
+        <div style="background:#f2f3f4;border-radius:6px;padding:3px;min-height:56px;">
+          <div style="font-size:8px;color:#888;">1</div>
+        </div>
+        <div style="background:#f2f3f4;border-radius:6px;padding:3px;min-height:56px;">
+          <div style="font-size:8px;color:#888;">2</div>
+        </div>
+        <div style="background:#f8f9fa;border-radius:6px;padding:3px 3px 3px 6px;min-height:56px;border-left:3px solid #4CAF50;">
+          <div style="font-size:8px;color:#888;">3</div>
+          <div style="height:12px;background:#5B8DEF;border-radius:99px;margin-top:2px;"></div>
+          <div style="height:12px;background:rgba(91,141,239,0.18);border:0.5px solid rgba(91,141,239,0.4);border-radius:99px;margin-top:2px;"></div>
+        </div>
+        <div style="background:#f8f9fa;border-radius:6px;padding:3px 3px 3px 6px;min-height:56px;border-left:3px solid #FFC107;">
+          <div style="font-size:8px;color:#888;">4</div>
+          <div style="height:12px;background:#FF7043;border-radius:99px;margin-top:2px;"></div>
+        </div>
+        <div style="background:#f8f9fa;border-radius:6px;padding:3px;min-height:56px;">
+          <div style="font-size:8px;color:#888;">5</div>
+          <div style="height:12px;background:#AB47BC;border-radius:99px;margin-top:2px;"></div>
+          <div style="height:12px;background:rgba(171,71,188,0.18);border:0.5px solid rgba(171,71,188,0.4);border-radius:99px;margin-top:2px;"></div>
+        </div>
+        <div style="background:#f2f3f4;border-radius:6px;padding:3px;min-height:56px;">
+          <div style="font-size:8px;color:#888;">6</div>
+        </div>
+        <div style="background:#f8f9fa;border-radius:6px;padding:3px 3px 3px 6px;min-height:56px;border-left:3px solid #E53935;">
+          <div style="font-size:8px;color:#888;">7</div>
+          <div style="font-size:7px;color:#E53935;font-weight:600;text-align:center;margin-top:12px;">SZ</div>
+        </div>
+
+        <div style="background:#f8f9fa;border-radius:6px;padding:3px 3px 3px 6px;min-height:56px;border-left:3px solid #4CAF50;">
+          <div style="font-size:8px;color:#888;">8</div>
+          <div style="height:12px;background:#5B8DEF;border-radius:99px;margin-top:2px;"></div>
+        </div>
+        <div style="background:#f8f9fa;border-radius:6px;padding:3px 3px 3px 6px;min-height:56px;border-left:3px solid #4CAF50;">
+          <div style="font-size:8px;color:#888;">9</div>
+          <div style="height:12px;background:#FF7043;border-radius:99px;margin-top:2px;"></div>
+          <div style="height:12px;background:rgba(255,112,67,0.18);border:0.5px solid rgba(255,112,67,0.4);border-radius:99px;margin-top:2px;"></div>
+        </div>
+        <div style="background:#f8f9fa;border-radius:6px;padding:3px;min-height:56px;">
+          <div style="font-size:8px;color:#888;">10</div>
+          <div style="height:12px;background:#AB47BC;border-radius:99px;margin-top:2px;"></div>
+        </div>
+        <div style="background:#f8f9fa;border-radius:6px;padding:3px 3px 3px 6px;min-height:56px;border-left:3px solid #FFC107;">
+          <div style="font-size:8px;color:#888;">11</div>
+        </div>
+        <div style="background:#f2f3f4;border-radius:6px;padding:3px;min-height:56px;">
+          <div style="font-size:8px;color:#888;">12</div>
+        </div>
+        <div style="background:#f8f9fa;border-radius:6px;padding:3px 3px 3px 6px;min-height:56px;border-left:3px solid #E53935;">
+          <div style="font-size:8px;color:#888;">13</div>
+          <div style="font-size:7px;color:#E53935;font-weight:600;text-align:center;margin-top:12px;">TP</div>
+        </div>
+        <div style="background:#f8f9fa;border-radius:6px;padding:3px 3px 3px 6px;min-height:56px;border-left:3px solid #E53935;">
+          <div style="font-size:8px;color:#888;">14</div>
+          <div style="font-size:7px;color:#E53935;font-weight:600;text-align:center;margin-top:12px;">TP</div>
+        </div>
+      </div>
+    </div>
+    <div class="card-body">
+      <h3>B) Bal oldali csik</h3>
+      <p>3px szeles szines csik a cella bal szelen. Hatter valtozatlan. Diszkret, konzisztens a worker kartya accent bar-ral.</p>
+    </div>
+  </div>
+
+  <!-- Option C: Dot + tint hybrid -->
+  <div class="card" data-choice="c" onclick="toggleSelect(this)">
+    <div class="card-image" style="padding:16px; background:#1a1a2e;">
+      <div style="display:grid; grid-template-columns: repeat(7, 1fr); gap:4px; max-width:420px; margin:0 auto;">
+        <div style="font-size:9px;color:#888;text-align:center;">H</div>
+        <div style="font-size:9px;color:#888;text-align:center;">K</div>
+        <div style="font-size:9px;color:#888;text-align:center;">Sz</div>
+        <div style="font-size:9px;color:#888;text-align:center;">Cs</div>
+        <div style="font-size:9px;color:#888;text-align:center;">P</div>
+        <div style="font-size:9px;color:#888;text-align:center;">Szo</div>
+        <div style="font-size:9px;color:#888;text-align:center;">V</div>
+
+        <div style="background:#f2f3f4;border-radius:6px;padding:3px;min-height:56px;">
+          <div style="font-size:8px;color:#888;">1</div>
+        </div>
+        <div style="background:#f2f3f4;border-radius:6px;padding:3px;min-height:56px;">
+          <div style="font-size:8px;color:#888;">2</div>
+        </div>
+        <div style="background:#f8f9fa;border-radius:6px;padding:3px;min-height:56px;">
+          <div style="display:flex;align-items:center;gap:2px;">
+            <div style="font-size:8px;color:#888;">3</div>
+            <div style="width:5px;height:5px;border-radius:50%;background:#4CAF50;"></div>
+          </div>
+          <div style="height:12px;background:#5B8DEF;border-radius:99px;margin-top:2px;"></div>
+          <div style="height:12px;background:rgba(91,141,239,0.18);border:0.5px solid rgba(91,141,239,0.4);border-radius:99px;margin-top:2px;"></div>
+        </div>
+        <div style="background:#f8f9fa;border-radius:6px;padding:3px;min-height:56px;">
+          <div style="display:flex;align-items:center;gap:2px;">
+            <div style="font-size:8px;color:#888;">4</div>
+            <div style="width:5px;height:5px;border-radius:50%;background:#FFC107;"></div>
+          </div>
+          <div style="height:12px;background:#FF7043;border-radius:99px;margin-top:2px;"></div>
+        </div>
+        <div style="background:#f8f9fa;border-radius:6px;padding:3px;min-height:56px;">
+          <div style="font-size:8px;color:#888;">5</div>
+          <div style="height:12px;background:#AB47BC;border-radius:99px;margin-top:2px;"></div>
+          <div style="height:12px;background:rgba(171,71,188,0.18);border:0.5px solid rgba(171,71,188,0.4);border-radius:99px;margin-top:2px;"></div>
+        </div>
+        <div style="background:#f2f3f4;border-radius:6px;padding:3px;min-height:56px;">
+          <div style="font-size:8px;color:#888;">6</div>
+        </div>
+        <div style="background:rgba(244,67,54,0.12);border-radius:6px;padding:3px;min-height:56px;border:1px solid rgba(244,67,54,0.25);">
+          <div style="display:flex;align-items:center;gap:2px;">
+            <div style="font-size:8px;color:#E53935;font-weight:700;">7</div>
+            <div style="width:5px;height:5px;border-radius:50%;background:#E53935;"></div>
+          </div>
+          <div style="font-size:7px;color:#E53935;font-weight:600;text-align:center;margin-top:8px;">SZ</div>
+        </div>
+
+        <div style="background:#f8f9fa;border-radius:6px;padding:3px;min-height:56px;">
+          <div style="display:flex;align-items:center;gap:2px;">
+            <div style="font-size:8px;color:#888;">8</div>
+            <div style="width:5px;height:5px;border-radius:50%;background:#4CAF50;"></div>
+          </div>
+          <div style="height:12px;background:#5B8DEF;border-radius:99px;margin-top:2px;"></div>
+        </div>
+        <div style="background:#f8f9fa;border-radius:6px;padding:3px;min-height:56px;">
+          <div style="display:flex;align-items:center;gap:2px;">
+            <div style="font-size:8px;color:#888;">9</div>
+            <div style="width:5px;height:5px;border-radius:50%;background:#4CAF50;"></div>
+          </div>
+          <div style="height:12px;background:#FF7043;border-radius:99px;margin-top:2px;"></div>
+          <div style="height:12px;background:rgba(255,112,67,0.18);border:0.5px solid rgba(255,112,67,0.4);border-radius:99px;margin-top:2px;"></div>
+        </div>
+        <div style="background:#f8f9fa;border-radius:6px;padding:3px;min-height:56px;">
+          <div style="font-size:8px;color:#888;">10</div>
+          <div style="height:12px;background:#AB47BC;border-radius:99px;margin-top:2px;"></div>
+        </div>
+        <div style="background:#f8f9fa;border-radius:6px;padding:3px;min-height:56px;">
+          <div style="display:flex;align-items:center;gap:2px;">
+            <div style="font-size:8px;color:#888;">11</div>
+            <div style="width:5px;height:5px;border-radius:50%;background:#FFC107;"></div>
+          </div>
+        </div>
+        <div style="background:#f2f3f4;border-radius:6px;padding:3px;min-height:56px;">
+          <div style="font-size:8px;color:#888;">12</div>
+        </div>
+        <div style="background:rgba(244,67,54,0.12);border-radius:6px;padding:3px;min-height:56px;border:1px solid rgba(244,67,54,0.25);">
+          <div style="display:flex;align-items:center;gap:2px;">
+            <div style="font-size:8px;color:#E53935;font-weight:700;">13</div>
+            <div style="width:5px;height:5px;border-radius:50%;background:#E53935;"></div>
+          </div>
+          <div style="font-size:7px;color:#E53935;font-weight:600;text-align:center;margin-top:8px;">TP</div>
+        </div>
+        <div style="background:rgba(244,67,54,0.12);border-radius:6px;padding:3px;min-height:56px;border:1px solid rgba(244,67,54,0.25);">
+          <div style="display:flex;align-items:center;gap:2px;">
+            <div style="font-size:8px;color:#E53935;font-weight:700;">14</div>
+            <div style="width:5px;height:5px;border-radius:50%;background:#E53935;"></div>
+          </div>
+          <div style="font-size:7px;color:#E53935;font-weight:600;text-align:center;margin-top:8px;">TP</div>
+        </div>
+      </div>
+    </div>
+    <div class="card-body">
+      <h3>C) Pont + piros tint hibrid</h3>
+      <p>Zold/sarga: kis pont a napszam mellett. Piros: teljes hatter tint. Piros kiemelkedik, zold/sarga diszkret.</p>
+    </div>
+  </div>
+
+  <!-- Option D: Border outline -->
+  <div class="card" data-choice="d" onclick="toggleSelect(this)">
+    <div class="card-image" style="padding:16px; background:#1a1a2e;">
+      <div style="display:grid; grid-template-columns: repeat(7, 1fr); gap:4px; max-width:420px; margin:0 auto;">
+        <div style="font-size:9px;color:#888;text-align:center;">H</div>
+        <div style="font-size:9px;color:#888;text-align:center;">K</div>
+        <div style="font-size:9px;color:#888;text-align:center;">Sz</div>
+        <div style="font-size:9px;color:#888;text-align:center;">Cs</div>
+        <div style="font-size:9px;color:#888;text-align:center;">P</div>
+        <div style="font-size:9px;color:#888;text-align:center;">Szo</div>
+        <div style="font-size:9px;color:#888;text-align:center;">V</div>
+
+        <!-- Normal -->
+        <div style="background:#f2f3f4;border-radius:6px;padding:3px;min-height:56px;">
+          <div style="font-size:8px;color:#888;">1</div>
+        </div>
+        <div style="background:#f2f3f4;border-radius:6px;padding:3px;min-height:56px;">
+          <div style="font-size:8px;color:#888;">2</div>
+        </div>
+        <!-- Green border -->
+        <div style="background:#f8f9fa;border-radius:6px;padding:3px;min-height:56px;border:1.5px solid #4CAF50;">
+          <div style="font-size:8px;color:#888;">3</div>
+          <div style="height:12px;background:#5B8DEF;border-radius:99px;margin-top:2px;"></div>
+          <div style="height:12px;background:rgba(91,141,239,0.18);border:0.5px solid rgba(91,141,239,0.4);border-radius:99px;margin-top:2px;"></div>
+        </div>
+        <!-- Yellow border -->
+        <div style="background:#f8f9fa;border-radius:6px;padding:3px;min-height:56px;border:1.5px solid #FFC107;">
+          <div style="font-size:8px;color:#888;">4</div>
+          <div style="height:12px;background:#FF7043;border-radius:99px;margin-top:2px;"></div>
+        </div>
+        <!-- Normal with chips -->
+        <div style="background:#f8f9fa;border-radius:6px;padding:3px;min-height:56px;">
+          <div style="font-size:8px;color:#888;">5</div>
+          <div style="height:12px;background:#AB47BC;border-radius:99px;margin-top:2px;"></div>
+          <div style="height:12px;background:rgba(171,71,188,0.18);border:0.5px solid rgba(171,71,188,0.4);border-radius:99px;margin-top:2px;"></div>
+        </div>
+        <div style="background:#f2f3f4;border-radius:6px;padding:3px;min-height:56px;">
+          <div style="font-size:8px;color:#888;">6</div>
+        </div>
+        <!-- Red border -->
+        <div style="background:#f8f9fa;border-radius:6px;padding:3px;min-height:56px;border:1.5px solid #E53935;">
+          <div style="font-size:8px;color:#E53935;font-weight:700;">7</div>
+          <div style="font-size:7px;color:#E53935;font-weight:600;text-align:center;margin-top:12px;">SZ</div>
+        </div>
+
+        <!-- Green border -->
+        <div style="background:#f8f9fa;border-radius:6px;padding:3px;min-height:56px;border:1.5px solid #4CAF50;">
+          <div style="font-size:8px;color:#888;">8</div>
+          <div style="height:12px;background:#5B8DEF;border-radius:99px;margin-top:2px;"></div>
+        </div>
+        <div style="background:#f8f9fa;border-radius:6px;padding:3px;min-height:56px;border:1.5px solid #4CAF50;">
+          <div style="font-size:8px;color:#888;">9</div>
+          <div style="height:12px;background:#FF7043;border-radius:99px;margin-top:2px;"></div>
+          <div style="height:12px;background:rgba(255,112,67,0.18);border:0.5px solid rgba(255,112,67,0.4);border-radius:99px;margin-top:2px;"></div>
+        </div>
+        <div style="background:#f8f9fa;border-radius:6px;padding:3px;min-height:56px;">
+          <div style="font-size:8px;color:#888;">10</div>
+          <div style="height:12px;background:#AB47BC;border-radius:99px;margin-top:2px;"></div>
+        </div>
+        <!-- Yellow border -->
+        <div style="background:#f8f9fa;border-radius:6px;padding:3px;min-height:56px;border:1.5px solid #FFC107;">
+          <div style="font-size:8px;color:#888;">11</div>
+        </div>
+        <div style="background:#f2f3f4;border-radius:6px;padding:3px;min-height:56px;">
+          <div style="font-size:8px;color:#888;">12</div>
+        </div>
+        <!-- Red border -->
+        <div style="background:#f8f9fa;border-radius:6px;padding:3px;min-height:56px;border:1.5px solid #E53935;">
+          <div style="font-size:8px;color:#E53935;font-weight:700;">13</div>
+          <div style="font-size:7px;color:#E53935;font-weight:600;text-align:center;margin-top:8px;">TP</div>
+        </div>
+        <div style="background:#f8f9fa;border-radius:6px;padding:3px;min-height:56px;border:1.5px solid #E53935;">
+          <div style="font-size:8px;color:#E53935;font-weight:700;">14</div>
+          <div style="font-size:7px;color:#E53935;font-weight:600;text-align:center;margin-top:8px;">TP</div>
+        </div>
+      </div>
+    </div>
+    <div class="card-body">
+      <h3>D) Korvonal szinezes</h3>
+      <p>A cella border-je kapja a szint (1.5px zold/sarga/piros korvonal). Hatter valtozatlan, chipek erintetlenek. Tiszta, elegans, nem zavarj a belso tartalmat. A piros napnal a napszam is pirosra valt + altipus jelzes (SZ/TP).</p>
+    </div>
+  </div>
+
+</div>

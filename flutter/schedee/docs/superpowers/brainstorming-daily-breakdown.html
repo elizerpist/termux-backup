@@ -1,0 +1,629 @@
+<!DOCTYPE html>
+<html lang="hu">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Daily Breakdown Brainstorming</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    background: #1a1a2e;
+    color: #e0e0e0;
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+    padding: 16px;
+  }
+  h1 { font-size: 18px; margin-bottom: 6px; color: #a0a0ff; }
+  .subtitle { font-size: 13px; color: #888; margin-bottom: 12px; }
+  .page-nav { display: flex; gap: 6px; margin-bottom: 16px; flex-wrap: wrap; }
+  .page-btn {
+    padding: 5px 12px; border-radius: 8px; border: 1px solid #3a3a5c;
+    background: #252545; color: #aaa; font-size: 11px; font-weight: 600;
+    cursor: pointer; transition: all 0.2s;
+  }
+  .page-btn:hover { background: #303060; color: #ccc; }
+  .page-btn.active { background: #4a4a8a; color: #fff; border-color: #6a6aaa; }
+  .page { display: none; }
+  .page.active { display: block; }
+  .info-box {
+    background: #252545; border: 1px solid #3a3a5c; border-radius: 8px;
+    padding: 12px; margin-bottom: 16px; font-size: 11px; line-height: 1.6;
+  }
+  .info-box b { color: #7eb8ff; }
+  .tag-legend { display: flex; gap: 10px; margin-bottom: 14px; flex-wrap: wrap; }
+  .tag-pill { padding: 3px 10px; border-radius: 12px; font-size: 10px; font-weight: 600; color: white; }
+  .section-title {
+    font-size: 14px; color: #a0a0ff; margin-top: 20px; margin-bottom: 8px;
+    padding-bottom: 4px; border-bottom: 1px solid #333;
+  }
+  .breakdown-container { display: flex; gap: 0; align-items: flex-start; overflow-x: auto; }
+  .time-axis { width: 44px; flex-shrink: 0; padding-top: 76px; }
+  .time-tick {
+    display: flex; align-items: flex-start; justify-content: flex-end;
+    padding-right: 6px; font-size: 10px; color: #666; height: 30px;
+  }
+  .column-wrapper { margin-right: 5px; flex-shrink: 0; }
+  .col-tag-label {
+    text-align: center; font-size: 8px; font-weight: 700; padding: 2px 0;
+    border-radius: 4px; margin-bottom: 3px; color: white; letter-spacing: 0.5px;
+  }
+  .worker-slot {
+    height: 52px; border: 1.5px dashed #444; border-radius: 8px;
+    display: flex; align-items: center; justify-content: center;
+    margin-bottom: 5px; background: #1e1e38; font-size: 18px; color: #555;
+  }
+  .blocks-area { position: relative; height: 360px; }
+  .block {
+    position: absolute; border-radius: 5px; padding: 3px 5px; font-size: 9px;
+    font-weight: 600; color: white; text-shadow: 0 1px 2px rgba(0,0,0,0.5);
+    overflow: hidden; display: flex; flex-direction: column; justify-content: center;
+  }
+  .block .bn { font-size: 9px; line-height: 1.2; }
+  .block .bt { font-size: 7px; opacity: 0.75; margin-top: 1px; }
+  .tag1-bg { background: linear-gradient(135deg, #e06040, #c04828); border: 1px solid rgba(255,255,255,0.2); }
+  .tag2-bg { background: linear-gradient(135deg, #4080d0, #2860a8); border: 1px solid rgba(255,255,255,0.2); }
+  .admin-bg { background: linear-gradient(135deg, #d4a040, #b08020); border: 1px solid rgba(255,255,255,0.25); }
+  .notag-bg { background: linear-gradient(135deg, #607080, #4a5a68); border: 1px solid rgba(255,255,255,0.15); }
+  .tag1-col { background: rgba(224,96,64,0.05); border-left: 2px solid rgba(224,96,64,0.25); }
+  .tag2-col { background: rgba(64,128,208,0.05); border-left: 2px solid rgba(64,128,208,0.25); }
+  .notag-col { background: rgba(96,112,128,0.05); border-left: 2px solid rgba(96,112,128,0.25); }
+  .overlap-marker {
+    position: absolute; left: -1px; right: -1px; border: 2px solid #ffcc00;
+    border-radius: 5px; pointer-events: none; z-index: 10;
+  }
+  .overlap-label {
+    position: absolute; right: -2px; top: -9px; background: #ffcc00; color: #1a1a2e;
+    font-size: 7px; font-weight: 700; padding: 1px 3px; border-radius: 3px; z-index: 11;
+  }
+  .grid-line { position: absolute; left: 0; right: 0; height: 1px; background: rgba(255,255,255,0.05); }
+  .rr-arrow {
+    position: absolute; z-index: 15; font-size: 16px; color: #50ff90;
+    text-shadow: 0 0 6px rgba(80,255,144,0.5); pointer-events: none;
+  }
+  .rr-label {
+    position: absolute; z-index: 15; background: #1a4a2e; color: #50ff90;
+    font-size: 8px; font-weight: 700; padding: 2px 5px; border-radius: 4px;
+    border: 1px solid #50ff90; pointer-events: none;
+  }
+</style>
+</head>
+<body>
+
+<h1>Daily Breakdown Brainstorming</h1>
+<p class="subtitle">Lapozz az otletek kozott</p>
+
+<div class="page-nav">
+  <button class="page-btn active" onclick="showPage(0)">1. Alap</button>
+  <button class="page-btn" onclick="showPage(1)">2. Admin 4 blokk</button>
+  <button class="page-btn" onclick="showPage(2)">3. tag1 + tag2</button>
+  <button class="page-btn" onclick="showPage(3)">4. RR perSlot</button>
+  <button class="page-btn" onclick="showPage(4)">5. Role keret</button>
+  <button class="page-btn" onclick="showPage(5)">6. Role + RR</button>
+  <button class="page-btn" onclick="showPage(6)">7. Column-fixed</button>
+</div>
+
+<!-- ══════════ PAGE 1: Original - Admin 8-12 ══════════ -->
+<div class="page active" id="page-0">
+<div class="info-box">
+  <b>Input:</b> Fekteto 8-12, 12-16, 16-20 (tag1) | Admin 8-12 (tag1) | Vizsgalo 8-12, 12-16, 16-20 (nincs tag)<br>
+  <b>Szabaly:</b> Azonos tag &rarr; azonos oszlop. Tag overlap megengedett.
+</div>
+<div class="tag-legend">
+  <span class="tag-pill tag1-bg">tag1</span>
+  <span class="tag-pill notag-bg">nincs tag</span>
+</div>
+<div class="section-title">Eredmeny: 2 oszlop</div>
+<div class="breakdown-container">
+  <div class="time-axis">
+    <div class="time-tick">8:00</div><div class="time-tick">9:00</div><div class="time-tick">10:00</div><div class="time-tick">11:00</div>
+    <div class="time-tick">12:00</div><div class="time-tick">13:00</div><div class="time-tick">14:00</div><div class="time-tick">15:00</div>
+    <div class="time-tick">16:00</div><div class="time-tick">17:00</div><div class="time-tick">18:00</div><div class="time-tick">19:00</div>
+  </div>
+  <div class="column-wrapper" style="width:100px;">
+    <div class="col-tag-label tag1-bg">TAG1</div>
+    <div class="worker-slot">&#128100;</div>
+    <div class="blocks-area tag1-col">
+      <div class="grid-line" style="top:0"></div><div class="grid-line" style="top:30px"></div><div class="grid-line" style="top:60px"></div><div class="grid-line" style="top:90px"></div><div class="grid-line" style="top:120px"></div><div class="grid-line" style="top:150px"></div><div class="grid-line" style="top:180px"></div><div class="grid-line" style="top:210px"></div><div class="grid-line" style="top:240px"></div><div class="grid-line" style="top:270px"></div><div class="grid-line" style="top:300px"></div><div class="grid-line" style="top:330px"></div>
+      <div class="block tag1-bg" style="top:0;height:118px;left:2px;right:50px;"><span class="bn">Fekteto</span><span class="bt">8-12</span></div>
+      <div class="block admin-bg" style="top:0;height:118px;left:50px;right:2px;"><span class="bn">Admin</span><span class="bt">8-12</span></div>
+      <div class="overlap-marker" style="top:0;height:120px;"><span class="overlap-label">OVERLAP</span></div>
+      <div class="block tag1-bg" style="top:121px;height:118px;left:2px;right:2px;"><span class="bn">Fekteto</span><span class="bt">12-16</span></div>
+      <div class="block tag1-bg" style="top:241px;height:118px;left:2px;right:2px;"><span class="bn">Fekteto</span><span class="bt">16-20</span></div>
+    </div>
+  </div>
+  <div class="column-wrapper" style="width:100px;">
+    <div class="col-tag-label notag-bg">NINCS TAG</div>
+    <div class="worker-slot">&#128100;</div>
+    <div class="blocks-area notag-col">
+      <div class="grid-line" style="top:0"></div><div class="grid-line" style="top:30px"></div><div class="grid-line" style="top:60px"></div><div class="grid-line" style="top:90px"></div><div class="grid-line" style="top:120px"></div><div class="grid-line" style="top:150px"></div><div class="grid-line" style="top:180px"></div><div class="grid-line" style="top:210px"></div><div class="grid-line" style="top:240px"></div><div class="grid-line" style="top:270px"></div><div class="grid-line" style="top:300px"></div><div class="grid-line" style="top:330px"></div>
+      <div class="block notag-bg" style="top:0;height:118px;left:2px;right:2px;"><span class="bn">Vizsgalo</span><span class="bt">8-12</span></div>
+      <div class="block notag-bg" style="top:121px;height:118px;left:2px;right:2px;"><span class="bn">Vizsgalo</span><span class="bt">12-16</span></div>
+      <div class="block notag-bg" style="top:241px;height:118px;left:2px;right:2px;"><span class="bn">Vizsgalo</span><span class="bt">16-20</span></div>
+    </div>
+  </div>
+</div>
+<div class="info-box" style="margin-top:16px;">
+  <b>Eredmeny:</b> 2 oszlop. Tag1-ben Fekteto+Admin 8-12 atfedes.
+</div>
+</div>
+
+<!-- ══════════ PAGE 2: Admin 4 blokk ══════════ -->
+<div class="page" id="page-1">
+<div class="info-box">
+  <b>Input:</b> Fekteto 8-12, 12-16, 16-20 (tag1) | Admin 8-11, 11-14, 14-17, 17-20 (tag1) | Vizsgalo 8-12, 12-16, 16-20 (nincs tag)<br>
+  <b>Szabaly:</b> Azonos tag &rarr; azonos oszlop. Tag overlap megengedett.
+</div>
+<div class="tag-legend">
+  <span class="tag-pill tag1-bg">tag1</span>
+  <span class="tag-pill notag-bg">nincs tag</span>
+</div>
+<div class="section-title">Eredmeny: 2 oszlop (tag1 = surun atfedo)</div>
+<div class="breakdown-container">
+  <div class="time-axis">
+    <div class="time-tick">8:00</div><div class="time-tick">9:00</div><div class="time-tick">10:00</div><div class="time-tick">11:00</div>
+    <div class="time-tick">12:00</div><div class="time-tick">13:00</div><div class="time-tick">14:00</div><div class="time-tick">15:00</div>
+    <div class="time-tick">16:00</div><div class="time-tick">17:00</div><div class="time-tick">18:00</div><div class="time-tick">19:00</div>
+  </div>
+  <div class="column-wrapper" style="width:120px;">
+    <div class="col-tag-label tag1-bg">TAG1</div>
+    <div class="worker-slot">&#128100;</div>
+    <div class="blocks-area tag1-col">
+      <div class="grid-line" style="top:0"></div><div class="grid-line" style="top:30px"></div><div class="grid-line" style="top:60px"></div><div class="grid-line" style="top:90px"></div><div class="grid-line" style="top:120px"></div><div class="grid-line" style="top:150px"></div><div class="grid-line" style="top:180px"></div><div class="grid-line" style="top:210px"></div><div class="grid-line" style="top:240px"></div><div class="grid-line" style="top:270px"></div><div class="grid-line" style="top:300px"></div><div class="grid-line" style="top:330px"></div>
+      <div class="block tag1-bg" style="top:0;height:118px;left:2px;right:58px;z-index:2;"><span class="bn">Fekteto</span><span class="bt">8-12</span></div>
+      <div class="block tag1-bg" style="top:121px;height:118px;left:2px;right:58px;z-index:2;"><span class="bn">Fekteto</span><span class="bt">12-16</span></div>
+      <div class="block tag1-bg" style="top:241px;height:118px;left:2px;right:58px;z-index:2;"><span class="bn">Fekteto</span><span class="bt">16-20</span></div>
+      <div class="block admin-bg" style="top:0;height:88px;left:62px;right:2px;z-index:2;"><span class="bn">Admin</span><span class="bt">8-11</span></div>
+      <div class="block admin-bg" style="top:91px;height:88px;left:62px;right:2px;z-index:2;"><span class="bn">Admin</span><span class="bt">11-14</span></div>
+      <div class="block admin-bg" style="top:181px;height:88px;left:62px;right:2px;z-index:2;"><span class="bn">Admin</span><span class="bt">14-17</span></div>
+      <div class="block admin-bg" style="top:271px;height:88px;left:62px;right:2px;z-index:2;"><span class="bn">Admin</span><span class="bt">17-20</span></div>
+      <div class="overlap-marker" style="top:0;height:90px;"><span class="overlap-label">OL 8-11</span></div>
+      <div class="overlap-marker" style="top:90px;height:90px;"><span class="overlap-label">OL 11-14</span></div>
+      <div class="overlap-marker" style="top:180px;height:90px;"><span class="overlap-label">OL 14-17</span></div>
+      <div class="overlap-marker" style="top:270px;height:90px;"><span class="overlap-label">OL 17-20</span></div>
+    </div>
+  </div>
+  <div class="column-wrapper" style="width:100px;">
+    <div class="col-tag-label notag-bg">NINCS TAG</div>
+    <div class="worker-slot">&#128100;</div>
+    <div class="blocks-area notag-col">
+      <div class="grid-line" style="top:0"></div><div class="grid-line" style="top:30px"></div><div class="grid-line" style="top:60px"></div><div class="grid-line" style="top:90px"></div><div class="grid-line" style="top:120px"></div><div class="grid-line" style="top:150px"></div><div class="grid-line" style="top:180px"></div><div class="grid-line" style="top:210px"></div><div class="grid-line" style="top:240px"></div><div class="grid-line" style="top:270px"></div><div class="grid-line" style="top:300px"></div><div class="grid-line" style="top:330px"></div>
+      <div class="block notag-bg" style="top:0;height:118px;left:2px;right:2px;"><span class="bn">Vizsgalo</span><span class="bt">8-12</span></div>
+      <div class="block notag-bg" style="top:121px;height:118px;left:2px;right:2px;"><span class="bn">Vizsgalo</span><span class="bt">12-16</span></div>
+      <div class="block notag-bg" style="top:241px;height:118px;left:2px;right:2px;"><span class="bn">Vizsgalo</span><span class="bt">16-20</span></div>
+    </div>
+  </div>
+</div>
+<div class="info-box" style="margin-top:16px;">
+  <b>Eredmeny:</b> 7 blokk egy oszlopban (Fekteto 3 + Admin 4). Folyamatos atfedes vegig.
+</div>
+</div>
+
+<!-- ══════════ PAGE 3: tag1 + tag2 (corrected) ══════════ -->
+<div class="page" id="page-2">
+<div class="info-box">
+  <b>Input:</b><br>
+  Fekteto 8-12, 12-16, 16-20 &rarr; <b>tag1</b><br>
+  Admin 8-12, 12-16, 16-20 &rarr; <b>tag1</b><br>
+  Vizsgalo 8-12, 12-16, 16-20 &rarr; <b>tag2</b><br><br>
+  <b>Szabaly:</b> Azonos tag &rarr; azonos oszlop. Tag overlap megengedett. Kulonbozo tag &rarr; kulon oszlop.
+</div>
+<div class="tag-legend">
+  <span class="tag-pill tag1-bg">tag1 (Fekteto + Admin)</span>
+  <span class="tag-pill tag2-bg">tag2 (Vizsgalo)</span>
+</div>
+<div class="section-title">Eredmeny: 2 oszlop (tag1 + tag2)</div>
+<div class="breakdown-container">
+  <div class="time-axis">
+    <div class="time-tick">8:00</div><div class="time-tick">9:00</div><div class="time-tick">10:00</div><div class="time-tick">11:00</div>
+    <div class="time-tick">12:00</div><div class="time-tick">13:00</div><div class="time-tick">14:00</div><div class="time-tick">15:00</div>
+    <div class="time-tick">16:00</div><div class="time-tick">17:00</div><div class="time-tick">18:00</div><div class="time-tick">19:00</div>
+  </div>
+  <!-- Col 1: tag1 -->
+  <div class="column-wrapper" style="width:110px;">
+    <div class="col-tag-label tag1-bg">TAG1</div>
+    <div class="worker-slot">&#128100;</div>
+    <div class="blocks-area tag1-col">
+      <div class="grid-line" style="top:0"></div><div class="grid-line" style="top:30px"></div><div class="grid-line" style="top:60px"></div><div class="grid-line" style="top:90px"></div><div class="grid-line" style="top:120px"></div><div class="grid-line" style="top:150px"></div><div class="grid-line" style="top:180px"></div><div class="grid-line" style="top:210px"></div><div class="grid-line" style="top:240px"></div><div class="grid-line" style="top:270px"></div><div class="grid-line" style="top:300px"></div><div class="grid-line" style="top:330px"></div>
+      <div class="block tag1-bg" style="top:0;height:118px;left:2px;right:54px;z-index:2;"><span class="bn">Fekteto</span><span class="bt">8-12</span></div>
+      <div class="block admin-bg" style="top:0;height:118px;left:56px;right:2px;z-index:2;"><span class="bn">Admin</span><span class="bt">8-12</span></div>
+      <div class="overlap-marker" style="top:0;height:120px;"><span class="overlap-label">OVERLAP</span></div>
+      <div class="block tag1-bg" style="top:121px;height:118px;left:2px;right:54px;z-index:2;"><span class="bn">Fekteto</span><span class="bt">12-16</span></div>
+      <div class="block admin-bg" style="top:121px;height:118px;left:56px;right:2px;z-index:2;"><span class="bn">Admin</span><span class="bt">12-16</span></div>
+      <div class="overlap-marker" style="top:121px;height:118px;"><span class="overlap-label">OVERLAP</span></div>
+      <div class="block tag1-bg" style="top:241px;height:118px;left:2px;right:54px;z-index:2;"><span class="bn">Fekteto</span><span class="bt">16-20</span></div>
+      <div class="block admin-bg" style="top:241px;height:118px;left:56px;right:2px;z-index:2;"><span class="bn">Admin</span><span class="bt">16-20</span></div>
+      <div class="overlap-marker" style="top:241px;height:118px;"><span class="overlap-label">OVERLAP</span></div>
+    </div>
+  </div>
+  <!-- Col 2: tag2 -->
+  <div class="column-wrapper" style="width:100px;">
+    <div class="col-tag-label tag2-bg">TAG2</div>
+    <div class="worker-slot">&#128100;</div>
+    <div class="blocks-area tag2-col">
+      <div class="grid-line" style="top:0"></div><div class="grid-line" style="top:30px"></div><div class="grid-line" style="top:60px"></div><div class="grid-line" style="top:90px"></div><div class="grid-line" style="top:120px"></div><div class="grid-line" style="top:150px"></div><div class="grid-line" style="top:180px"></div><div class="grid-line" style="top:210px"></div><div class="grid-line" style="top:240px"></div><div class="grid-line" style="top:270px"></div><div class="grid-line" style="top:300px"></div><div class="grid-line" style="top:330px"></div>
+      <div class="block tag2-bg" style="top:0;height:118px;left:2px;right:2px;"><span class="bn">Vizsgalo</span><span class="bt">8-12</span></div>
+      <div class="block tag2-bg" style="top:121px;height:118px;left:2px;right:2px;"><span class="bn">Vizsgalo</span><span class="bt">12-16</span></div>
+      <div class="block tag2-bg" style="top:241px;height:118px;left:2px;right:2px;"><span class="bn">Vizsgalo</span><span class="bt">16-20</span></div>
+    </div>
+  </div>
+</div>
+<div class="info-box" style="margin-top:16px;">
+  <b>Eredmeny:</b> 2 oszlop. Tag1 = Fekteto+Admin (teljes atfedes mindharom savban). Tag2 = Vizsgalo (tiszta).<br>
+  Az oszlop szine a tag szinebol jon.
+</div>
+</div>
+
+<!-- ══════════ PAGE 4: RR perSlot tag1 ↔ tag2 ══════════ -->
+<div class="page" id="page-3">
+<div class="info-box">
+  <b>Input:</b> Ugyanaz mint 3. lap<br>
+  Fekteto 8-12, 12-16, 16-20 &rarr; <b>tag1</b> | Admin 8-12, 12-16, 16-20 &rarr; <b>tag1</b> | Vizsgalo 8-12, 12-16, 16-20 &rarr; <b>tag2</b><br><br>
+  <b>RR constraint:</b> tag1 &harr; tag2, <b>perSlot</b> mod<br>
+  <b>Kozos hatarok:</b> 8:00, 12:00, 16:00, 20:00 &rarr; 3 slot<br>
+  <b>Rotacio:</b> slot0 = eredeti, slot1 = csere (rotateBy=1), slot2 = vissza (rotateBy=0)
+</div>
+<div class="tag-legend">
+  <span class="tag-pill tag1-bg">tag1 (Fekteto + Admin)</span>
+  <span class="tag-pill tag2-bg">tag2 (Vizsgalo)</span>
+  <span class="tag-pill" style="background:#1a4a2e;border:1px solid #50ff90;color:#50ff90;">RR SWAP</span>
+</div>
+
+<div class="section-title">RR elott (3. lap)</div>
+<div class="breakdown-container" style="margin-bottom:8px;">
+  <div class="time-axis">
+    <div class="time-tick">8:00</div><div class="time-tick">9:00</div><div class="time-tick">10:00</div><div class="time-tick">11:00</div>
+    <div class="time-tick">12:00</div><div class="time-tick">13:00</div><div class="time-tick">14:00</div><div class="time-tick">15:00</div>
+    <div class="time-tick">16:00</div><div class="time-tick">17:00</div><div class="time-tick">18:00</div><div class="time-tick">19:00</div>
+  </div>
+  <div class="column-wrapper" style="width:110px;">
+    <div class="col-tag-label tag1-bg">COL1 (TAG1)</div>
+    <div class="worker-slot">&#128100; A</div>
+    <div class="blocks-area tag1-col" style="opacity:0.5;">
+      <div class="grid-line" style="top:0"></div><div class="grid-line" style="top:30px"></div><div class="grid-line" style="top:60px"></div><div class="grid-line" style="top:90px"></div><div class="grid-line" style="top:120px"></div><div class="grid-line" style="top:150px"></div><div class="grid-line" style="top:180px"></div><div class="grid-line" style="top:210px"></div><div class="grid-line" style="top:240px"></div><div class="grid-line" style="top:270px"></div><div class="grid-line" style="top:300px"></div><div class="grid-line" style="top:330px"></div>
+      <div class="block tag1-bg" style="top:0;height:118px;left:2px;right:54px;"><span class="bn">Fekt</span><span class="bt">8-12</span></div>
+      <div class="block admin-bg" style="top:0;height:118px;left:56px;right:2px;"><span class="bn">Adm</span><span class="bt">8-12</span></div>
+      <div class="block tag1-bg" style="top:121px;height:118px;left:2px;right:54px;"><span class="bn">Fekt</span><span class="bt">12-16</span></div>
+      <div class="block admin-bg" style="top:121px;height:118px;left:56px;right:2px;"><span class="bn">Adm</span><span class="bt">12-16</span></div>
+      <div class="block tag1-bg" style="top:241px;height:118px;left:2px;right:54px;"><span class="bn">Fekt</span><span class="bt">16-20</span></div>
+      <div class="block admin-bg" style="top:241px;height:118px;left:56px;right:2px;"><span class="bn">Adm</span><span class="bt">16-20</span></div>
+    </div>
+  </div>
+  <div class="column-wrapper" style="width:100px;">
+    <div class="col-tag-label tag2-bg">COL2 (TAG2)</div>
+    <div class="worker-slot">&#128100; B</div>
+    <div class="blocks-area tag2-col" style="opacity:0.5;">
+      <div class="grid-line" style="top:0"></div><div class="grid-line" style="top:30px"></div><div class="grid-line" style="top:60px"></div><div class="grid-line" style="top:90px"></div><div class="grid-line" style="top:120px"></div><div class="grid-line" style="top:150px"></div><div class="grid-line" style="top:180px"></div><div class="grid-line" style="top:210px"></div><div class="grid-line" style="top:240px"></div><div class="grid-line" style="top:270px"></div><div class="grid-line" style="top:300px"></div><div class="grid-line" style="top:330px"></div>
+      <div class="block tag2-bg" style="top:0;height:118px;left:2px;right:2px;"><span class="bn">Vizsgalo</span><span class="bt">8-12</span></div>
+      <div class="block tag2-bg" style="top:121px;height:118px;left:2px;right:2px;"><span class="bn">Vizsgalo</span><span class="bt">12-16</span></div>
+      <div class="block tag2-bg" style="top:241px;height:118px;left:2px;right:2px;"><span class="bn">Vizsgalo</span><span class="bt">16-20</span></div>
+    </div>
+  </div>
+</div>
+
+<div class="section-title" style="color:#50ff90;">RR utan &darr; (perSlot rotacio alkalmazva)</div>
+<div class="breakdown-container">
+  <div class="time-axis">
+    <div class="time-tick">8:00</div><div class="time-tick">9:00</div><div class="time-tick">10:00</div><div class="time-tick">11:00</div>
+    <div class="time-tick">12:00</div><div class="time-tick">13:00</div><div class="time-tick">14:00</div><div class="time-tick">15:00</div>
+    <div class="time-tick">16:00</div><div class="time-tick">17:00</div><div class="time-tick">18:00</div><div class="time-tick">19:00</div>
+  </div>
+
+  <!-- Col 1 after RR -->
+  <div class="column-wrapper" style="width:110px;">
+    <div class="col-tag-label tag1-bg">COL1 (Worker A)</div>
+    <div class="worker-slot" style="border-color:#6a8cff;background:#1e2a4e;">&#128100; A</div>
+    <div class="blocks-area" style="border-left:2px solid rgba(255,255,255,0.1);">
+      <div class="grid-line" style="top:0"></div><div class="grid-line" style="top:30px"></div><div class="grid-line" style="top:60px"></div><div class="grid-line" style="top:90px"></div><div class="grid-line" style="top:120px"></div><div class="grid-line" style="top:150px"></div><div class="grid-line" style="top:180px"></div><div class="grid-line" style="top:210px"></div><div class="grid-line" style="top:240px"></div><div class="grid-line" style="top:270px"></div><div class="grid-line" style="top:300px"></div><div class="grid-line" style="top:330px"></div>
+
+      <!-- Slot 0 (8-12): EREDETI tag1 blokkok maradnak -->
+      <div class="block tag1-bg" style="top:0;height:118px;left:2px;right:54px;z-index:2;"><span class="bn">Fekteto</span><span class="bt">8-12</span></div>
+      <div class="block admin-bg" style="top:0;height:118px;left:56px;right:2px;z-index:2;"><span class="bn">Admin</span><span class="bt">8-12</span></div>
+      <div class="overlap-marker" style="top:0;height:120px;"><span class="overlap-label">tag1</span></div>
+
+      <!-- Slot 1 (12-16): CSERE! tag2 blokkok jonnek ide -->
+      <div class="block tag2-bg" style="top:121px;height:118px;left:2px;right:2px;z-index:2;"><span class="bn">Vizsgalo</span><span class="bt">12-16</span></div>
+      <!-- RR swap marker -->
+      <div class="rr-label" style="top:126px;right:-4px;">RR &larr;</div>
+
+      <!-- Slot 2 (16-20): VISSZA eredeti tag1 -->
+      <div class="block tag1-bg" style="top:241px;height:118px;left:2px;right:54px;z-index:2;"><span class="bn">Fekteto</span><span class="bt">16-20</span></div>
+      <div class="block admin-bg" style="top:241px;height:118px;left:56px;right:2px;z-index:2;"><span class="bn">Admin</span><span class="bt">16-20</span></div>
+      <div class="overlap-marker" style="top:241px;height:118px;"><span class="overlap-label">tag1</span></div>
+    </div>
+  </div>
+
+  <!-- Col 2 after RR -->
+  <div class="column-wrapper" style="width:110px;">
+    <div class="col-tag-label tag2-bg">COL2 (Worker B)</div>
+    <div class="worker-slot" style="border-color:#6a8cff;background:#1e2a4e;">&#128100; B</div>
+    <div class="blocks-area" style="border-left:2px solid rgba(255,255,255,0.1);">
+      <div class="grid-line" style="top:0"></div><div class="grid-line" style="top:30px"></div><div class="grid-line" style="top:60px"></div><div class="grid-line" style="top:90px"></div><div class="grid-line" style="top:120px"></div><div class="grid-line" style="top:150px"></div><div class="grid-line" style="top:180px"></div><div class="grid-line" style="top:210px"></div><div class="grid-line" style="top:240px"></div><div class="grid-line" style="top:270px"></div><div class="grid-line" style="top:300px"></div><div class="grid-line" style="top:330px"></div>
+
+      <!-- Slot 0 (8-12): EREDETI tag2 blokkok maradnak -->
+      <div class="block tag2-bg" style="top:0;height:118px;left:2px;right:2px;z-index:2;"><span class="bn">Vizsgalo</span><span class="bt">8-12</span></div>
+
+      <!-- Slot 1 (12-16): CSERE! tag1 blokkok jonnek ide -->
+      <div class="block tag1-bg" style="top:121px;height:118px;left:2px;right:54px;z-index:2;"><span class="bn">Fekteto</span><span class="bt">12-16</span></div>
+      <div class="block admin-bg" style="top:121px;height:118px;left:56px;right:2px;z-index:2;"><span class="bn">Admin</span><span class="bt">12-16</span></div>
+      <div class="overlap-marker" style="top:121px;height:118px;"><span class="overlap-label">tag1</span></div>
+      <div class="rr-label" style="top:126px;left:-4px;">RR &rarr;</div>
+
+      <!-- Slot 2 (16-20): VISSZA eredeti tag2 -->
+      <div class="block tag2-bg" style="top:241px;height:118px;left:2px;right:2px;z-index:2;"><span class="bn">Vizsgalo</span><span class="bt">16-20</span></div>
+    </div>
+  </div>
+</div>
+
+<div class="info-box" style="margin-top:16px;">
+  <b>RR perSlot eredmeny:</b><br>
+  Kozos hatarok: 8:00, 12:00, 16:00, 20:00 &rarr; <b>3 slot</b><br><br>
+  <b>Slot 0 (8-12):</b> si=0, nincs rotacio &rarr; eredeti pozicio<br>
+  <b>Slot 1 (12-16):</b> si=1, rotateBy=1 &rarr; <b>CSERE!</b> tag1 blokkok &rarr; col2, tag2 blokkok &rarr; col1<br>
+  <b>Slot 2 (16-20):</b> si=2, rotateBy=0 &rarr; vissza eredeti pozicioba<br><br>
+  Worker A: Fekteto+Admin (8-12) &rarr; Vizsgalo (12-16) &rarr; Fekteto+Admin (16-20)<br>
+  Worker B: Vizsgalo (8-12) &rarr; Fekteto+Admin (12-16) &rarr; Vizsgalo (16-20)<br><br>
+  <b>Lenyeg:</b> A workerek valtogaznak a feladatok kozott slotonkent, igazsagos elosztas.
+</div>
+</div>
+
+<!-- ══════════ PAGE 5: Role keret (Fekteto+Admin) + Vizsgalo tag2 ══════════ -->
+<div class="page" id="page-4">
+<div class="info-box">
+  <b>Input:</b><br>
+  <b>Role</b> tartalmazza: Fekteto 8-12, 12-16, 16-20 (tag1) + Admin 8-12, 12-16, 16-20 (tag1)<br>
+  Vizsgalo 8-12, 12-16, 16-20 &rarr; <b>tag2</b><br><br>
+  <b>Role = terbeli kotes (spatial binding)</b><br>
+  A benne levo skillek egyenkent latszanak. A Role osszefogja oket egy oszlopba, egy workerhez.<br>
+  A Role atomi: nem bontja szetarendszer, nem huzhatoak ki belole skillek.
+</div>
+<div class="tag-legend">
+  <span class="tag-pill" style="background:rgba(144,96,192,0.3);border:1.5px solid rgba(255,255,255,0.45);">Role keret</span>
+  <span class="tag-pill tag1-bg">tag1 (Fekteto + Admin)</span>
+  <span class="tag-pill tag2-bg">tag2 (Vizsgalo)</span>
+</div>
+
+<div class="section-title">Role keret: skillek egyenkent latszanak benne</div>
+<div class="breakdown-container">
+  <div class="time-axis">
+    <div class="time-tick">8:00</div><div class="time-tick">9:00</div><div class="time-tick">10:00</div><div class="time-tick">11:00</div>
+    <div class="time-tick">12:00</div><div class="time-tick">13:00</div><div class="time-tick">14:00</div><div class="time-tick">15:00</div>
+    <div class="time-tick">16:00</div><div class="time-tick">17:00</div><div class="time-tick">18:00</div><div class="time-tick">19:00</div>
+  </div>
+
+  <!-- Col 1: Role frame with skill blocks inside -->
+  <div class="column-wrapper" style="width:110px;">
+    <div class="col-tag-label" style="background:linear-gradient(135deg,#9060c0,#7040a0);">ROLE: FektAdm</div>
+    <div class="worker-slot">&#128100;</div>
+    <div class="blocks-area" style="background:rgba(144,96,192,0.04);border-left:2px solid rgba(144,96,192,0.25);">
+      <div class="grid-line" style="top:0"></div><div class="grid-line" style="top:30px"></div><div class="grid-line" style="top:60px"></div><div class="grid-line" style="top:90px"></div><div class="grid-line" style="top:120px"></div><div class="grid-line" style="top:150px"></div><div class="grid-line" style="top:180px"></div><div class="grid-line" style="top:210px"></div><div class="grid-line" style="top:240px"></div><div class="grid-line" style="top:270px"></div><div class="grid-line" style="top:300px"></div><div class="grid-line" style="top:330px"></div>
+
+      <!-- Role frame 8-20 -->
+      <div style="position:absolute;top:-2px;left:-1px;right:-1px;height:362px;border:1.5px solid rgba(144,96,192,0.5);border-radius:8px;background:rgba(144,96,192,0.06);z-index:1;pointer-events:none;"></div>
+      <div style="position:absolute;top:-12px;left:50%;transform:translateX(-50%);background:#7040a0;color:white;font-size:7px;font-weight:700;padding:1px 6px;border-radius:3px;z-index:12;letter-spacing:0.5px;">ROLE</div>
+
+      <!-- Fekteto blocks (left half) -->
+      <div class="block tag1-bg" style="top:0;height:118px;left:4px;right:54px;z-index:2;"><span class="bn">Fekteto</span><span class="bt">8-12</span></div>
+      <div class="block tag1-bg" style="top:121px;height:118px;left:4px;right:54px;z-index:2;"><span class="bn">Fekteto</span><span class="bt">12-16</span></div>
+      <div class="block tag1-bg" style="top:241px;height:118px;left:4px;right:54px;z-index:2;"><span class="bn">Fekteto</span><span class="bt">16-20</span></div>
+
+      <!-- Admin blocks (right half) -->
+      <div class="block admin-bg" style="top:0;height:118px;left:56px;right:4px;z-index:2;"><span class="bn">Admin</span><span class="bt">8-12</span></div>
+      <div class="block admin-bg" style="top:121px;height:118px;left:56px;right:4px;z-index:2;"><span class="bn">Admin</span><span class="bt">12-16</span></div>
+      <div class="block admin-bg" style="top:241px;height:118px;left:56px;right:4px;z-index:2;"><span class="bn">Admin</span><span class="bt">16-20</span></div>
+
+      <!-- Overlap markers -->
+      <div class="overlap-marker" style="top:0;height:120px;left:3px;right:3px;"><span class="overlap-label">OL</span></div>
+      <div class="overlap-marker" style="top:121px;height:118px;left:3px;right:3px;"><span class="overlap-label">OL</span></div>
+      <div class="overlap-marker" style="top:241px;height:118px;left:3px;right:3px;"><span class="overlap-label">OL</span></div>
+    </div>
+  </div>
+
+  <!-- Col 2: tag2 (Vizsgalo) -->
+  <div class="column-wrapper" style="width:100px;">
+    <div class="col-tag-label tag2-bg">TAG2</div>
+    <div class="worker-slot">&#128100;</div>
+    <div class="blocks-area tag2-col">
+      <div class="grid-line" style="top:0"></div><div class="grid-line" style="top:30px"></div><div class="grid-line" style="top:60px"></div><div class="grid-line" style="top:90px"></div><div class="grid-line" style="top:120px"></div><div class="grid-line" style="top:150px"></div><div class="grid-line" style="top:180px"></div><div class="grid-line" style="top:210px"></div><div class="grid-line" style="top:240px"></div><div class="grid-line" style="top:270px"></div><div class="grid-line" style="top:300px"></div><div class="grid-line" style="top:330px"></div>
+
+      <div class="block tag2-bg" style="top:0;height:118px;left:2px;right:2px;"><span class="bn">Vizsgalo</span><span class="bt">8-12</span></div>
+      <div class="block tag2-bg" style="top:121px;height:118px;left:2px;right:2px;"><span class="bn">Vizsgalo</span><span class="bt">12-16</span></div>
+      <div class="block tag2-bg" style="top:241px;height:118px;left:2px;right:2px;"><span class="bn">Vizsgalo</span><span class="bt">16-20</span></div>
+    </div>
+  </div>
+</div>
+
+<div class="info-box" style="margin-top:16px;">
+  <b>Mi tortent:</b><br>
+  1. A Role egy <b>keret</b> az oszlop korul &mdash; a skillek egyenkent latszanak benne a sajat szinukkel<br>
+  2. Fekteto + Admin mindharom savban <b>atfedik egymast</b> (tag1, ugyanaz mint a 3. lapon)<br>
+  3. A Role osszefogja oket: <b>egy oszlop, egy worker</b>, nem bonthatoak kulon oszlopba<br>
+  4. Vizsgalo kulon oszlopban tag2-vel<br><br>
+  <b>Megjegyzes:</b> Ebben a peldaban a Role technikalag nem szukseges, mert mindket skill tag1-es &mdash;<br>
+  a tag onmagaban is egy oszlopba tennemind a kettot. A Role akkor kell, ha <b>kulonbozo tag konfiguracioju</b><br>
+  skillek kerulnek egy oszlopba (pl. tag1-es + tag nelkuli).
+</div>
+</div>
+
+<!-- ══════════ PAGE 6: Role keret + RR perSlot (tag1 ↔ tag2) ══════════ -->
+<div class="page" id="page-5">
+<div class="info-box">
+  <b>Input (ugyanaz mint 5. lap):</b><br>
+  <b>Role</b> tartalmazza: Fekteto 8-12, 12-16, 16-20 (<b>tag1</b>) + Admin 8-12, 12-16, 16-20 (<b>tag1</b>)<br>
+  Vizsgalo 8-12, 12-16, 16-20 &rarr; <b>tag2</b><br><br>
+  <b>RR constraint:</b> tag1 &harr; tag2, <b>perSlot</b><br>
+  Kozos hatarok: 8, 12, 16, 20 &rarr; 3 slot<br><br>
+  <b>Spec szabaly:</b> Tagged skill in Role &rarr; "moves with tag during RR"<br>
+  Mindket skill (Fekteto+Admin) tag1 &rarr; mindketto kirotalodig a Role-bol slot1-ben.
+</div>
+<div class="tag-legend">
+  <span class="tag-pill" style="background:rgba(144,96,192,0.3);border:1.5px solid rgba(255,255,255,0.45);">Role keret (col1-en marad)</span>
+  <span class="tag-pill tag1-bg">tag1 (Fekteto + Admin)</span>
+  <span class="tag-pill tag2-bg">tag2 (Vizsgalo)</span>
+  <span class="tag-pill" style="background:#1a4a2e;border:1px solid #50ff90;color:#50ff90;">RR SWAP</span>
+</div>
+
+<div class="section-title" style="color:#50ff90;">RR perSlot alkalmazva &darr;</div>
+<div class="breakdown-container">
+  <div class="time-axis">
+    <div class="time-tick">8:00</div><div class="time-tick">9:00</div><div class="time-tick">10:00</div><div class="time-tick">11:00</div>
+    <div class="time-tick">12:00</div><div class="time-tick">13:00</div><div class="time-tick">14:00</div><div class="time-tick">15:00</div>
+    <div class="time-tick">16:00</div><div class="time-tick">17:00</div><div class="time-tick">18:00</div><div class="time-tick">19:00</div>
+  </div>
+
+  <!-- Col 1: Role frame stays here, but content changes per slot -->
+  <div class="column-wrapper" style="width:110px;">
+    <div class="col-tag-label" style="background:linear-gradient(135deg,#9060c0,#7040a0);">COL1 &mdash; ROLE keret</div>
+    <div class="worker-slot" style="border-color:#6a8cff;background:#1e2a4e;">&#128100; A</div>
+    <div class="blocks-area" style="background:rgba(144,96,192,0.04);border-left:2px solid rgba(144,96,192,0.25);">
+      <div class="grid-line" style="top:0"></div><div class="grid-line" style="top:30px"></div><div class="grid-line" style="top:60px"></div><div class="grid-line" style="top:90px"></div><div class="grid-line" style="top:120px"></div><div class="grid-line" style="top:150px"></div><div class="grid-line" style="top:180px"></div><div class="grid-line" style="top:210px"></div><div class="grid-line" style="top:240px"></div><div class="grid-line" style="top:270px"></div><div class="grid-line" style="top:300px"></div><div class="grid-line" style="top:330px"></div>
+
+      <!-- Role frame (full height, always visible) -->
+      <div style="position:absolute;top:-2px;left:-1px;right:-1px;height:362px;border:1.5px solid rgba(144,96,192,0.5);border-radius:8px;background:rgba(144,96,192,0.06);z-index:1;pointer-events:none;"></div>
+      <div style="position:absolute;top:-12px;left:50%;transform:translateX(-50%);background:#7040a0;color:white;font-size:7px;font-weight:700;padding:1px 6px;border-radius:3px;z-index:12;letter-spacing:0.5px;">ROLE</div>
+
+      <!-- Slot 0 (8-12): tag1 MARAD — Fekteto+Admin eredeti pozicioban -->
+      <div class="block tag1-bg" style="top:0;height:118px;left:4px;right:54px;z-index:2;"><span class="bn">Fekteto</span><span class="bt">8-12</span></div>
+      <div class="block admin-bg" style="top:0;height:118px;left:56px;right:4px;z-index:2;"><span class="bn">Admin</span><span class="bt">8-12</span></div>
+      <div class="overlap-marker" style="top:0;height:120px;left:3px;right:3px;"><span class="overlap-label">tag1</span></div>
+
+      <!-- Slot 1 (12-16): CSERE! tag2 (Vizsgalo) bejon a Role keretbe -->
+      <div class="block tag2-bg" style="top:121px;height:118px;left:4px;right:4px;z-index:2;"><span class="bn">Vizsgalo</span><span class="bt">12-16</span></div>
+      <div class="rr-label" style="top:126px;right:-6px;">RR &larr; tag2 be</div>
+
+      <!-- Slot 2 (16-20): tag1 VISSZAJON — Fekteto+Admin -->
+      <div class="block tag1-bg" style="top:241px;height:118px;left:4px;right:54px;z-index:2;"><span class="bn">Fekteto</span><span class="bt">16-20</span></div>
+      <div class="block admin-bg" style="top:241px;height:118px;left:56px;right:4px;z-index:2;"><span class="bn">Admin</span><span class="bt">16-20</span></div>
+      <div class="overlap-marker" style="top:241px;height:118px;left:3px;right:3px;"><span class="overlap-label">tag1</span></div>
+    </div>
+  </div>
+
+  <!-- Col 2: standalone, no Role frame -->
+  <div class="column-wrapper" style="width:110px;">
+    <div class="col-tag-label tag2-bg">COL2</div>
+    <div class="worker-slot" style="border-color:#6a8cff;background:#1e2a4e;">&#128100; B</div>
+    <div class="blocks-area" style="border-left:2px solid rgba(255,255,255,0.1);">
+      <div class="grid-line" style="top:0"></div><div class="grid-line" style="top:30px"></div><div class="grid-line" style="top:60px"></div><div class="grid-line" style="top:90px"></div><div class="grid-line" style="top:120px"></div><div class="grid-line" style="top:150px"></div><div class="grid-line" style="top:180px"></div><div class="grid-line" style="top:210px"></div><div class="grid-line" style="top:240px"></div><div class="grid-line" style="top:270px"></div><div class="grid-line" style="top:300px"></div><div class="grid-line" style="top:330px"></div>
+
+      <!-- Slot 0 (8-12): tag2 eredeti -->
+      <div class="block tag2-bg" style="top:0;height:118px;left:2px;right:2px;z-index:2;"><span class="bn">Vizsgalo</span><span class="bt">8-12</span></div>
+
+      <!-- Slot 1 (12-16): CSERE! tag1 (Fekteto+Admin) kijon a Role-bol ide -->
+      <div class="block tag1-bg" style="top:121px;height:118px;left:2px;right:54px;z-index:2;"><span class="bn">Fekteto</span><span class="bt">12-16</span></div>
+      <div class="block admin-bg" style="top:121px;height:118px;left:56px;right:2px;z-index:2;"><span class="bn">Admin</span><span class="bt">12-16</span></div>
+      <div class="overlap-marker" style="top:121px;height:118px;"><span class="overlap-label">tag1</span></div>
+      <div class="rr-label" style="top:126px;left:-6px;">RR &rarr; tag1 ki</div>
+
+      <!-- Slot 2 (16-20): tag2 visszajon -->
+      <div class="block tag2-bg" style="top:241px;height:118px;left:2px;right:2px;z-index:2;"><span class="bn">Vizsgalo</span><span class="bt">16-20</span></div>
+    </div>
+  </div>
+</div>
+
+<div class="info-box" style="margin-top:16px;">
+  <b>Mi tortent:</b><br>
+  <b>Slot 0 (8-12):</b> Eredeti &mdash; Fekteto+Admin a Role keretben (col1), Vizsgalo col2-ben<br>
+  <b>Slot 1 (12-16):</b> RR csere &mdash; tag1 blokkok (Fekteto+Admin) <b>kijonnek a Role-bol</b> col2-be,
+    tag2 (Vizsgalo) <b>bejon a Role keretbe</b> col1-be<br>
+  <b>Slot 2 (16-20):</b> Vissza &mdash; tag1 visszajon a Role-ba<br><br>
+  <b>Worker A:</b> Fekteto+Admin (8-12) &rarr; Vizsgalo (12-16) &rarr; Fekteto+Admin (16-20)<br>
+  <b>Worker B:</b> Vizsgalo (8-12) &rarr; Fekteto+Admin (12-16) &rarr; Vizsgalo (16-20)<br><br>
+  <b>Lenyeg:</b> A Role keret fix (col1-en marad, Worker A-val), de a benne levo <b>tages skillek
+  kirotalonak</b> RR soran. A Role keret tartalma valtozik slotonkent.
+</div>
+</div>
+
+<!-- ══════════ PAGE 7: Column-fixed — Admin no tag, Fekteto tag1, RR ══════════ -->
+<div class="page" id="page-6">
+<div class="info-box">
+  <b>Input:</b><br>
+  <b>Role</b> tartalmazza: Fekteto 8-12, 12-16, 16-20 (<b>tag1</b>) + Admin 8-12, 12-16, 16-20 (<b>nincs tag</b>)<br>
+  Vizsgalo 8-12, 12-16, 16-20 &rarr; <b>tag2</b><br><br>
+  <b>RR constraint:</b> tag1 &harr; tag2, <b>perSlot</b><br><br>
+  <b>Spec:</b> "Untagged skill in Role &rarr; Fixed — stays in column regardless of RR"<br>
+  Admin (nincs tag) = <b>column-fixed</b>, mindig a Role oszlopaban marad.<br>
+  Fekteto (tag1) = <b>swappable</b>, kovet a tag-jet az RR soran.
+</div>
+<div class="tag-legend">
+  <span class="tag-pill" style="background:rgba(144,96,192,0.3);border:1.5px solid rgba(255,255,255,0.45);">Role keret</span>
+  <span class="tag-pill tag1-bg">tag1 (Fekteto)</span>
+  <span class="tag-pill admin-bg">Admin (nincs tag — FIXED)</span>
+  <span class="tag-pill tag2-bg">tag2 (Vizsgalo)</span>
+</div>
+
+<div class="section-title" style="color:#50ff90;">RR perSlot — Admin column-fixed</div>
+<div class="breakdown-container">
+  <div class="time-axis">
+    <div class="time-tick">8:00</div><div class="time-tick">9:00</div><div class="time-tick">10:00</div><div class="time-tick">11:00</div>
+    <div class="time-tick">12:00</div><div class="time-tick">13:00</div><div class="time-tick">14:00</div><div class="time-tick">15:00</div>
+    <div class="time-tick">16:00</div><div class="time-tick">17:00</div><div class="time-tick">18:00</div><div class="time-tick">19:00</div>
+  </div>
+
+  <!-- Col 1: Role frame — Admin ALWAYS here -->
+  <div class="column-wrapper" style="width:110px;">
+    <div class="col-tag-label" style="background:linear-gradient(135deg,#9060c0,#7040a0);">COL1 &mdash; ROLE</div>
+    <div class="worker-slot" style="border-color:#6a8cff;background:#1e2a4e;">&#128100; A</div>
+    <div class="blocks-area" style="background:rgba(144,96,192,0.04);border-left:2px solid rgba(144,96,192,0.25);">
+      <div class="grid-line" style="top:0"></div><div class="grid-line" style="top:30px"></div><div class="grid-line" style="top:60px"></div><div class="grid-line" style="top:90px"></div><div class="grid-line" style="top:120px"></div><div class="grid-line" style="top:150px"></div><div class="grid-line" style="top:180px"></div><div class="grid-line" style="top:210px"></div><div class="grid-line" style="top:240px"></div><div class="grid-line" style="top:270px"></div><div class="grid-line" style="top:300px"></div><div class="grid-line" style="top:330px"></div>
+
+      <!-- Role frame -->
+      <div style="position:absolute;top:-2px;left:-1px;right:-1px;height:362px;border:1.5px solid rgba(144,96,192,0.5);border-radius:8px;background:rgba(144,96,192,0.06);z-index:1;pointer-events:none;"></div>
+      <div style="position:absolute;top:-12px;left:50%;transform:translateX(-50%);background:#7040a0;color:white;font-size:7px;font-weight:700;padding:1px 6px;border-radius:3px;z-index:12;">ROLE</div>
+
+      <!-- Slot 0 (8-12): Fekteto(tag1) + Admin(fixed) — eredeti -->
+      <div class="block tag1-bg" style="top:0;height:118px;left:4px;right:54px;z-index:2;"><span class="bn">Fekteto</span><span class="bt">8-12 tag1</span></div>
+      <div class="block admin-bg" style="top:0;height:118px;left:56px;right:4px;z-index:2;"><span class="bn">Admin</span><span class="bt">8-12 FIX</span></div>
+
+      <!-- Slot 1 (12-16): Vizsgalo(tag2) bejon + Admin MARAD -->
+      <div class="block tag2-bg" style="top:121px;height:118px;left:4px;right:54px;z-index:2;"><span class="bn">Vizsgalo</span><span class="bt">12-16 tag2</span></div>
+      <div class="block admin-bg" style="top:121px;height:118px;left:56px;right:4px;z-index:2;"><span class="bn">Admin</span><span class="bt">12-16 FIX</span></div>
+      <div class="rr-label" style="top:126px;left:-8px;">RR &larr;</div>
+      <!-- Fixed marker on Admin -->
+      <div style="position:absolute;top:152px;right:6px;background:#b08020;color:white;font-size:6px;font-weight:700;padding:1px 3px;border-radius:2px;z-index:13;">FIXED</div>
+
+      <!-- Slot 2 (16-20): Fekteto(tag1) visszajon + Admin MARAD -->
+      <div class="block tag1-bg" style="top:241px;height:118px;left:4px;right:54px;z-index:2;"><span class="bn">Fekteto</span><span class="bt">16-20 tag1</span></div>
+      <div class="block admin-bg" style="top:241px;height:118px;left:56px;right:4px;z-index:2;"><span class="bn">Admin</span><span class="bt">16-20 FIX</span></div>
+    </div>
+  </div>
+
+  <!-- Col 2: standalone Vizsgalo -->
+  <div class="column-wrapper" style="width:100px;">
+    <div class="col-tag-label tag2-bg">COL2</div>
+    <div class="worker-slot" style="border-color:#6a8cff;background:#1e2a4e;">&#128100; B</div>
+    <div class="blocks-area" style="border-left:2px solid rgba(255,255,255,0.1);">
+      <div class="grid-line" style="top:0"></div><div class="grid-line" style="top:30px"></div><div class="grid-line" style="top:60px"></div><div class="grid-line" style="top:90px"></div><div class="grid-line" style="top:120px"></div><div class="grid-line" style="top:150px"></div><div class="grid-line" style="top:180px"></div><div class="grid-line" style="top:210px"></div><div class="grid-line" style="top:240px"></div><div class="grid-line" style="top:270px"></div><div class="grid-line" style="top:300px"></div><div class="grid-line" style="top:330px"></div>
+
+      <!-- Slot 0 (8-12): Vizsgalo eredeti -->
+      <div class="block tag2-bg" style="top:0;height:118px;left:2px;right:2px;z-index:2;"><span class="bn">Vizsgalo</span><span class="bt">8-12 tag2</span></div>
+
+      <!-- Slot 1 (12-16): Fekteto kijon ide -->
+      <div class="block tag1-bg" style="top:121px;height:118px;left:2px;right:2px;z-index:2;"><span class="bn">Fekteto</span><span class="bt">12-16 tag1</span></div>
+      <div class="rr-label" style="top:126px;right:-6px;">RR &rarr;</div>
+
+      <!-- Slot 2 (16-20): Vizsgalo visszajon -->
+      <div class="block tag2-bg" style="top:241px;height:118px;left:2px;right:2px;z-index:2;"><span class="bn">Vizsgalo</span><span class="bt">16-20 tag2</span></div>
+    </div>
+  </div>
+</div>
+
+<div class="info-box" style="margin-top:16px;">
+  <b>Column-fixed viselkedes:</b><br><br>
+  <b>Admin (nincs tag)</b> = FIXED &mdash; <b>mindig col1-ben marad</b>, mindig Worker A-val. Az RR nem mozgatja.<br>
+  <b>Fekteto (tag1)</b> = swappable &mdash; slot1-ben <b>kirotalodig col2-be</b>, Vizsgalo (tag2) bejon a helyere.<br><br>
+  <b>Slot 0 (8-12):</b> Col1: Fekteto + Admin | Col2: Vizsgalo<br>
+  <b>Slot 1 (12-16):</b> Col1: <span style="color:#4080d0;">Vizsgalo</span> + Admin | Col2: <span style="color:#e06040;">Fekteto</span> &larr; csere, Admin maradt!<br>
+  <b>Slot 2 (16-20):</b> Col1: Fekteto + Admin | Col2: Vizsgalo<br><br>
+  <b>Ez a Role egyetlen celja:</b> lehetove teszi, hogy Admin column-fixed legyen, mikozben Fekteto szabadon rotalodik.<br>
+  Tag onmagaban ezt NEM tudja megoldani &mdash; a Role kell a kulonbozo tag konfiguracioju skillek osszefogasahoz.
+</div>
+</div>
+
+<script>
+function showPage(idx) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.page-btn').forEach(b => b.classList.remove('active'));
+  document.getElementById('page-' + idx).classList.add('active');
+  document.querySelectorAll('.page-btn')[idx].classList.add('active');
+}
+</script>
+</body>
+</html>

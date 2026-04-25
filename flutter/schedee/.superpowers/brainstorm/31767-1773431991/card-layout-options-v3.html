@@ -1,0 +1,263 @@
+<h2>Kartya kivalasztas — header alatt, scrollozhato</h2>
+<p class="subtitle">Card-ok a worker header alatt, vizszintesen gorgethetok</p>
+
+<div class="cards">
+
+  <!-- Inactive state - no card selected -->
+  <div class="card" data-choice="a" onclick="toggleSelect(this)">
+    <div class="card-image" style="padding:12px; background:#f5f5f5;">
+      <div style="background:white;border-radius:14px;padding:10px;box-shadow:0 2px 10px rgba(0,0,0,0.04);">
+        <!-- Worker header -->
+        <div style="display:flex;align-items:center;gap:8px;margin-bottom:6px;">
+          <div style="width:28px;height:28px;border-radius:8px;background:linear-gradient(135deg,#FF8A65,#E64A19);display:flex;align-items:center;justify-content:center;flex-shrink:0;">
+            <span style="color:white;font-size:11px;font-weight:700;">A</span>
+          </div>
+          <div style="flex:1;">
+            <span style="font-size:13px;font-weight:700;color:#1a1a2e;">Anna</span>
+            <span style="font-size:9px;color:#999;margin-left:4px;">2 muszak</span>
+          </div>
+          <div style="width:22px;height:22px;background:#F4F4F4;border-radius:7px;display:flex;align-items:center;justify-content:center;flex-shrink:0;">
+            <span style="font-size:11px;color:#999;">▲</span>
+          </div>
+        </div>
+
+        <!-- Scrollable card strip -->
+        <div style="display:flex;gap:5px;overflow-x:auto;padding:2px 0 6px;margin-bottom:4px;">
+          <div style="flex-shrink:0;background:rgba(76,175,80,0.1);border:1.5px solid rgba(76,175,80,0.3);border-radius:8px;padding:5px 10px;cursor:pointer;">
+            <span style="font-size:9px;font-weight:600;color:#2E7D32;white-space:nowrap;">Szivesen dolgozik</span>
+          </div>
+          <div style="flex-shrink:0;background:rgba(76,175,80,0.1);border:1.5px solid rgba(76,175,80,0.3);border-radius:8px;padding:5px 10px;cursor:pointer;">
+            <span style="font-size:9px;font-weight:600;color:#2E7D32;white-space:nowrap;">Tulorazik</span>
+          </div>
+          <div style="flex-shrink:0;background:rgba(255,193,7,0.1);border:1.5px solid rgba(255,193,7,0.3);border-radius:8px;padding:5px 10px;cursor:pointer;">
+            <span style="font-size:9px;font-weight:600;color:#F57F17;white-space:nowrap;">Inkabb ne</span>
+          </div>
+          <div style="flex-shrink:0;background:rgba(244,67,54,0.08);border:1.5px solid rgba(244,67,54,0.3);border-radius:8px;padding:5px 10px;cursor:pointer;">
+            <span style="font-size:9px;font-weight:600;color:#C62828;white-space:nowrap;">Szabadsag</span>
+          </div>
+          <div style="flex-shrink:0;background:rgba(244,67,54,0.08);border:1.5px solid rgba(244,67,54,0.3);border-radius:8px;padding:5px 10px;cursor:pointer;">
+            <span style="font-size:9px;font-weight:600;color:#C62828;white-space:nowrap;">Tappenz</span>
+          </div>
+          <div style="flex-shrink:0;background:rgba(244,67,54,0.08);border:1.5px solid rgba(244,67,54,0.3);border-radius:8px;padding:5px 10px;cursor:pointer;">
+            <span style="font-size:9px;font-weight:600;color:#C62828;white-space:nowrap;">Kepzes</span>
+          </div>
+        </div>
+
+        <!-- Calendar - normal mode (no card active, chips clickable) -->
+        <div style="display:grid; grid-template-columns: repeat(7, 1fr); gap:3px;">
+          <div style="font-size:8px;color:#999;text-align:center;">H</div>
+          <div style="font-size:8px;color:#999;text-align:center;">K</div>
+          <div style="font-size:8px;color:#999;text-align:center;">Sz</div>
+          <div style="font-size:8px;color:#999;text-align:center;">Cs</div>
+          <div style="font-size:8px;color:#999;text-align:center;">P</div>
+          <div style="font-size:8px;color:#999;text-align:center;">Szo</div>
+          <div style="font-size:8px;color:#999;text-align:center;">V</div>
+
+          <div style="background:#EDEEF0;border-radius:5px;padding:2px 3px;min-height:48px;">
+            <div style="font-size:7px;color:#999;">1</div>
+          </div>
+          <div style="background:#EDEEF0;border-radius:5px;padding:2px 3px;min-height:48px;">
+            <div style="font-size:7px;color:#999;">2</div>
+            <div style="height:10px;background:#5B8DEF;border-radius:99px;margin-top:2px;"></div>
+          </div>
+          <div style="background:#EDEEF0;border-radius:5px;min-height:48px;overflow:hidden;">
+            <div style="background:rgba(76,175,80,0.3);padding:1px 3px;">
+              <div style="font-size:7px;color:#2E7D32;font-weight:700;">3</div>
+            </div>
+            <div style="padding:1px 3px;">
+              <div style="height:10px;background:#5B8DEF;border-radius:99px;margin-top:1px;"></div>
+            </div>
+          </div>
+          <div style="background:#EDEEF0;border-radius:5px;min-height:48px;overflow:hidden;">
+            <div style="background:rgba(76,175,80,0.3);padding:1px 3px;">
+              <div style="font-size:7px;color:#2E7D32;font-weight:700;">4</div>
+            </div>
+            <div style="padding:1px 3px;">
+              <div style="height:10px;background:#FF7043;border-radius:99px;margin-top:1px;"></div>
+            </div>
+          </div>
+          <div style="background:#EDEEF0;border-radius:5px;padding:2px 3px;min-height:48px;">
+            <div style="font-size:7px;color:#999;">5</div>
+          </div>
+          <div style="background:#EDEEF0;border-radius:5px;padding:2px 3px;min-height:48px;">
+            <div style="font-size:7px;color:#999;">6</div>
+          </div>
+          <div style="background:#EDEEF0;border-radius:5px;min-height:48px;overflow:hidden;">
+            <div style="background:rgba(244,67,54,0.3);padding:1px 3px;">
+              <div style="font-size:7px;color:#C62828;font-weight:700;">7</div>
+            </div>
+            <div style="padding:1px 3px;">
+              <div style="font-size:6px;color:#E53935;font-weight:600;text-align:center;margin-top:6px;">SZ</div>
+            </div>
+          </div>
+
+          <div style="background:#EDEEF0;border-radius:5px;min-height:48px;overflow:hidden;">
+            <div style="background:rgba(244,67,54,0.3);padding:1px 3px;">
+              <div style="font-size:7px;color:#C62828;font-weight:700;">8</div>
+            </div>
+            <div style="padding:1px 3px;">
+              <div style="font-size:6px;color:#E53935;font-weight:600;text-align:center;margin-top:6px;">SZ</div>
+            </div>
+          </div>
+          <div style="background:#EDEEF0;border-radius:5px;padding:2px 3px;min-height:48px;">
+            <div style="font-size:7px;color:#999;">9</div>
+            <div style="height:10px;background:#FF7043;border-radius:99px;margin-top:2px;"></div>
+          </div>
+          <div style="background:#EDEEF0;border-radius:5px;min-height:48px;overflow:hidden;">
+            <div style="background:rgba(255,193,7,0.35);padding:1px 3px;">
+              <div style="font-size:7px;color:#F57F17;font-weight:700;">10</div>
+            </div>
+            <div style="padding:1px 3px;"></div>
+          </div>
+          <div style="background:#EDEEF0;border-radius:5px;padding:2px 3px;min-height:48px;">
+            <div style="font-size:7px;color:#999;">11</div>
+          </div>
+          <div style="background:#EDEEF0;border-radius:5px;padding:2px 3px;min-height:48px;">
+            <div style="font-size:7px;color:#999;">12</div>
+          </div>
+          <div style="background:#E8FAF9;border-radius:5px;padding:2px 3px;min-height:48px;border:1px solid rgba(0,188,172,0.35);">
+            <div style="font-size:7px;color:#00BCA8;font-weight:800;">13</div>
+          </div>
+          <div style="background:#EDEEF0;border-radius:5px;padding:2px 3px;min-height:48px;">
+            <div style="font-size:7px;color:#999;">14</div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="card-body">
+      <h3>Inaktiv allapot</h3>
+      <p>Nincs kartya kivalasztva. A card-ok halvany kerettel pihennek. Tap a napcellan = skill chip assign/unassign (normal mod). A kartyak informativ jelleguek — latod melyik nap milyen szinu.</p>
+    </div>
+  </div>
+
+  <!-- Active state - "Szabadsag" card selected -->
+  <div class="card" data-choice="b" onclick="toggleSelect(this)">
+    <div class="card-image" style="padding:12px; background:#f5f5f5;">
+      <div style="background:white;border-radius:14px;padding:10px;box-shadow:0 2px 10px rgba(0,0,0,0.04);">
+        <!-- Worker header -->
+        <div style="display:flex;align-items:center;gap:8px;margin-bottom:6px;">
+          <div style="width:28px;height:28px;border-radius:8px;background:linear-gradient(135deg,#FF8A65,#E64A19);display:flex;align-items:center;justify-content:center;flex-shrink:0;">
+            <span style="color:white;font-size:11px;font-weight:700;">A</span>
+          </div>
+          <div style="flex:1;">
+            <span style="font-size:13px;font-weight:700;color:#1a1a2e;">Anna</span>
+            <span style="font-size:9px;color:#999;margin-left:4px;">2 muszak</span>
+          </div>
+          <div style="width:22px;height:22px;background:#F4F4F4;border-radius:7px;display:flex;align-items:center;justify-content:center;flex-shrink:0;">
+            <span style="font-size:11px;color:#999;">▲</span>
+          </div>
+        </div>
+
+        <!-- Scrollable card strip - one card ACTIVE -->
+        <div style="display:flex;gap:5px;overflow-x:auto;padding:2px 0 6px;margin-bottom:4px;">
+          <div style="flex-shrink:0;background:rgba(76,175,80,0.1);border:1.5px solid rgba(76,175,80,0.2);border-radius:8px;padding:5px 10px;cursor:pointer;opacity:0.5;">
+            <span style="font-size:9px;font-weight:600;color:#2E7D32;white-space:nowrap;">Szivesen dolgozik</span>
+          </div>
+          <div style="flex-shrink:0;background:rgba(76,175,80,0.1);border:1.5px solid rgba(76,175,80,0.2);border-radius:8px;padding:5px 10px;cursor:pointer;opacity:0.5;">
+            <span style="font-size:9px;font-weight:600;color:#2E7D32;white-space:nowrap;">Tulorazik</span>
+          </div>
+          <div style="flex-shrink:0;background:rgba(255,193,7,0.1);border:1.5px solid rgba(255,193,7,0.2);border-radius:8px;padding:5px 10px;cursor:pointer;opacity:0.5;">
+            <span style="font-size:9px;font-weight:600;color:#F57F17;white-space:nowrap;">Inkabb ne</span>
+          </div>
+          <!-- ACTIVE card - elevated, stronger border, shadow -->
+          <div style="flex-shrink:0;background:rgba(244,67,54,0.12);border:2px solid #E53935;border-radius:8px;padding:5px 10px;cursor:pointer;box-shadow:0 2px 8px rgba(244,67,54,0.3);">
+            <span style="font-size:9px;font-weight:700;color:#C62828;white-space:nowrap;">Szabadsag</span>
+          </div>
+          <div style="flex-shrink:0;background:rgba(244,67,54,0.08);border:1.5px solid rgba(244,67,54,0.2);border-radius:8px;padding:5px 10px;cursor:pointer;opacity:0.5;">
+            <span style="font-size:9px;font-weight:600;color:#C62828;white-space:nowrap;">Tappenz</span>
+          </div>
+          <div style="flex-shrink:0;background:rgba(244,67,54,0.08);border:1.5px solid rgba(244,67,54,0.2);border-radius:8px;padding:5px 10px;cursor:pointer;opacity:0.5;">
+            <span style="font-size:9px;font-weight:600;color:#C62828;white-space:nowrap;">Kepzes</span>
+          </div>
+        </div>
+
+        <!-- Calendar - card painting mode -->
+        <div style="display:grid; grid-template-columns: repeat(7, 1fr); gap:3px;">
+          <div style="font-size:8px;color:#999;text-align:center;">H</div>
+          <div style="font-size:8px;color:#999;text-align:center;">K</div>
+          <div style="font-size:8px;color:#999;text-align:center;">Sz</div>
+          <div style="font-size:8px;color:#999;text-align:center;">Cs</div>
+          <div style="font-size:8px;color:#999;text-align:center;">P</div>
+          <div style="font-size:8px;color:#999;text-align:center;">Szo</div>
+          <div style="font-size:8px;color:#999;text-align:center;">V</div>
+
+          <div style="background:#EDEEF0;border-radius:5px;padding:2px 3px;min-height:48px;">
+            <div style="font-size:7px;color:#999;">1</div>
+          </div>
+          <div style="background:#EDEEF0;border-radius:5px;padding:2px 3px;min-height:48px;">
+            <div style="font-size:7px;color:#999;">2</div>
+            <div style="height:10px;background:#5B8DEF;border-radius:99px;margin-top:2px;"></div>
+          </div>
+          <div style="background:#EDEEF0;border-radius:5px;min-height:48px;overflow:hidden;">
+            <div style="background:rgba(76,175,80,0.3);padding:1px 3px;">
+              <div style="font-size:7px;color:#2E7D32;font-weight:700;">3</div>
+            </div>
+            <div style="padding:1px 3px;">
+              <div style="height:10px;background:#5B8DEF;border-radius:99px;margin-top:1px;"></div>
+            </div>
+          </div>
+          <div style="background:#EDEEF0;border-radius:5px;min-height:48px;overflow:hidden;">
+            <div style="background:rgba(76,175,80,0.3);padding:1px 3px;">
+              <div style="font-size:7px;color:#2E7D32;font-weight:700;">4</div>
+            </div>
+            <div style="padding:1px 3px;">
+              <div style="height:10px;background:#FF7043;border-radius:99px;margin-top:1px;"></div>
+            </div>
+          </div>
+          <div style="background:#EDEEF0;border-radius:5px;padding:2px 3px;min-height:48px;">
+            <div style="font-size:7px;color:#999;">5</div>
+          </div>
+          <div style="background:#EDEEF0;border-radius:5px;padding:2px 3px;min-height:48px;">
+            <div style="font-size:7px;color:#999;">6</div>
+          </div>
+          <!-- Already painted red - "SZ" shows -->
+          <div style="background:#EDEEF0;border-radius:5px;min-height:48px;overflow:hidden;">
+            <div style="background:rgba(244,67,54,0.3);padding:1px 3px;">
+              <div style="font-size:7px;color:#C62828;font-weight:700;">7</div>
+            </div>
+            <div style="padding:1px 3px;">
+              <div style="font-size:6px;color:#E53935;font-weight:600;text-align:center;margin-top:6px;">SZ</div>
+            </div>
+          </div>
+
+          <!-- Just painted (fresh, slightly pulsing feel) -->
+          <div style="background:#EDEEF0;border-radius:5px;min-height:48px;overflow:hidden;box-shadow:0 0 0 2px rgba(244,67,54,0.4);">
+            <div style="background:rgba(244,67,54,0.3);padding:1px 3px;">
+              <div style="font-size:7px;color:#C62828;font-weight:700;">8</div>
+            </div>
+            <div style="padding:1px 3px;">
+              <div style="font-size:6px;color:#E53935;font-weight:600;text-align:center;margin-top:6px;">SZ</div>
+            </div>
+          </div>
+          <div style="background:#EDEEF0;border-radius:5px;padding:2px 3px;min-height:48px;">
+            <div style="font-size:7px;color:#999;">9</div>
+            <div style="height:10px;background:#FF7043;border-radius:99px;margin-top:2px;"></div>
+          </div>
+          <div style="background:#EDEEF0;border-radius:5px;min-height:48px;overflow:hidden;">
+            <div style="background:rgba(255,193,7,0.35);padding:1px 3px;">
+              <div style="font-size:7px;color:#F57F17;font-weight:700;">10</div>
+            </div>
+            <div style="padding:1px 3px;"></div>
+          </div>
+          <div style="background:#EDEEF0;border-radius:5px;padding:2px 3px;min-height:48px;">
+            <div style="font-size:7px;color:#999;">11</div>
+          </div>
+          <div style="background:#EDEEF0;border-radius:5px;padding:2px 3px;min-height:48px;">
+            <div style="font-size:7px;color:#999;">12</div>
+          </div>
+          <div style="background:#E8FAF9;border-radius:5px;padding:2px 3px;min-height:48px;border:1px solid rgba(0,188,172,0.35);">
+            <div style="font-size:7px;color:#00BCA8;font-weight:800;">13</div>
+          </div>
+          <div style="background:#EDEEF0;border-radius:5px;padding:2px 3px;min-height:48px;">
+            <div style="font-size:7px;color:#999;">14</div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="card-body">
+      <h3>Aktiv allapot — "Szabadsag" kivalasztva</h3>
+      <p>Aktiv kartya kiemelkedik (vastagabb keret, arnyek), a tobbi elhalvanyul. Tap a napcellan = az aktiv kartya szinet festi ra. Ujra tap az aktiv kartyara = deselect, vissza normal modba. A frissen festett nap enyhe kiemelessel (outer glow) jelzi a muveletet.</p>
+    </div>
+  </div>
+
+</div>

@@ -1,0 +1,998 @@
+<!DOCTYPE html>
+<html lang="hu">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Daily Breakdown Layout - Shift Stacking</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    background: #1a1a2e;
+    color: #e0e0e0;
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+    padding: 16px;
+  }
+  h1 { font-size: 18px; margin-bottom: 6px; color: #a0a0ff; }
+  .subtitle { font-size: 13px; color: #888; margin-bottom: 12px; }
+  .page-nav { display: flex; gap: 6px; margin-bottom: 16px; flex-wrap: wrap; }
+  .page-btn {
+    padding: 5px 12px; border-radius: 8px; border: 1px solid #3a3a5c;
+    background: #252545; color: #aaa; font-size: 11px; font-weight: 600;
+    cursor: pointer; transition: all 0.2s;
+  }
+  .page-btn:hover { background: #303060; color: #ccc; }
+  .page-btn.active { background: #4a4a8a; color: #fff; border-color: #6a6aaa; }
+  .page { display: none; }
+  .page.active { display: block; }
+  .info-box {
+    background: #252545; border: 1px solid #3a3a5c; border-radius: 8px;
+    padding: 12px; margin-bottom: 16px; font-size: 11px; line-height: 1.6;
+  }
+  .info-box b { color: #7eb8ff; }
+  .pro { color: #50ff90; }
+  .con { color: #ff6060; }
+  .section-title {
+    font-size: 14px; color: #a0a0ff; margin-top: 20px; margin-bottom: 8px;
+    padding-bottom: 4px; border-bottom: 1px solid #333;
+  }
+  .breakdown-container { display: flex; gap: 0; align-items: flex-start; overflow-x: auto; }
+  .time-axis { width: 44px; flex-shrink: 0; }
+  .time-tick {
+    display: flex; align-items: flex-start; justify-content: flex-end;
+    padding-right: 6px; font-size: 10px; color: #666; height: 30px;
+  }
+  .column-wrapper { margin-right: 5px; flex-shrink: 0; }
+  .col-label {
+    text-align: center; font-size: 8px; font-weight: 700; padding: 2px 0;
+    border-radius: 4px; margin-bottom: 3px; color: white; letter-spacing: 0.5px;
+  }
+  .worker-slot {
+    height: 42px; border: 1.5px dashed #444; border-radius: 8px;
+    display: flex; align-items: center; justify-content: center;
+    margin-bottom: 3px; background: #1e1e38; font-size: 10px; color: #888;
+    font-weight: 600;
+  }
+  .worker-slot.assigned { border: 1.5px solid #6a8cff; background: #1e2a4e; color: #aac8ff; }
+  .lock-icon {
+    width: 100%; text-align: center; font-size: 10px; color: #555;
+    margin-bottom: 2px; height: 16px; line-height: 16px;
+  }
+  .lock-icon.locked { color: #ffcc00; }
+  .blocks-area { position: relative; }
+  .block {
+    position: absolute; border-radius: 5px; padding: 3px 5px; font-size: 9px;
+    font-weight: 600; color: white; text-shadow: 0 1px 2px rgba(0,0,0,0.5);
+    overflow: hidden; display: flex; flex-direction: column; justify-content: center;
+  }
+  .block .bn { font-size: 9px; line-height: 1.2; }
+  .block .bt { font-size: 7px; opacity: 0.75; margin-top: 1px; }
+  .grid-line { position: absolute; left: 0; right: 0; height: 1px; background: rgba(255,255,255,0.05); }
+
+  /* Shift colors */
+  .shift-day { background: linear-gradient(135deg, #e8a040, #c07820); border: 1px solid rgba(255,255,255,0.2); }
+  .shift-night { background: linear-gradient(135deg, #4060a0, #283870); border: 1px solid rgba(255,255,255,0.2); }
+  .shift-day-col { background: rgba(232,160,64,0.04); border-left: 2px solid rgba(232,160,64,0.2); }
+  .shift-night-col { background: rgba(64,96,160,0.04); border-left: 2px solid rgba(64,96,160,0.2); }
+
+  /* Skill colors */
+  .sk1 { background: linear-gradient(135deg, #e06040, #c04828); border: 1px solid rgba(255,255,255,0.2); }
+  .sk2 { background: linear-gradient(135deg, #4080d0, #2860a8); border: 1px solid rgba(255,255,255,0.2); }
+  .sk3 { background: linear-gradient(135deg, #50b060, #388040); border: 1px solid rgba(255,255,255,0.2); }
+  .sk4 { background: linear-gradient(135deg, #9060c0, #7040a0); border: 1px solid rgba(255,255,255,0.2); }
+
+  .shift-separator {
+    position: absolute; left: 0; right: 0; height: 2px;
+    background: repeating-linear-gradient(90deg, #ffcc00 0, #ffcc00 6px, transparent 6px, transparent 12px);
+    z-index: 5;
+  }
+  .shift-label-bar {
+    position: absolute; left: -44px; right: 0; height: 18px;
+    display: flex; align-items: center; z-index: 6;
+  }
+  .shift-label-pill {
+    font-size: 7px; font-weight: 700; padding: 2px 8px; border-radius: 3px;
+    color: white; letter-spacing: 0.5px;
+  }
+
+  .tab-bar {
+    display: flex; gap: 4px; margin-bottom: 8px;
+  }
+  .tab-btn {
+    padding: 4px 12px; border-radius: 6px; font-size: 10px; font-weight: 600;
+    cursor: pointer; border: 1px solid #3a3a5c; background: #252545; color: #888;
+  }
+  .tab-btn.active { color: white; }
+
+  .problem-box {
+    background: #3a2020; border: 1px solid #ff6060; border-radius: 8px;
+    padding: 12px; margin-bottom: 16px; font-size: 11px; line-height: 1.6;
+  }
+  .problem-box b { color: #ff8080; }
+</style>
+</head>
+<body>
+
+<h1>Daily Breakdown Layout - Shift Stacking Problem</h1>
+<p class="subtitle">Hogyan ferjen el nappali + ejszakas shift egyutt?</p>
+
+<div class="page-nav">
+  <button class="page-btn active" onclick="showPage(0)">Problema</button>
+  <button class="page-btn" onclick="showPage(1)">A) Oszlop ujrahasznalas</button>
+  <button class="page-btn" onclick="showPage(2)">B) Shift savok</button>
+  <button class="page-btn" onclick="showPage(3)">C) Shift tabek</button>
+  <button class="page-btn" onclick="showPage(4)">Valos szcenario</button>
+  <button class="page-btn" onclick="showPage(5)">Szabalyok</button>
+  <button class="page-btn" onclick="showPage(6)">Ket mode</button>
+</div>
+
+<!-- ══════════ PAGE 0: Problema ══════════ -->
+<div class="page active" id="page-0">
+<div class="problem-box">
+  <b>Problema:</b><br>
+  Nappali shift (6-14): 3 oszlop (Fekteto, Vizsgalo, Admin)<br>
+  Ejszakas shift (14-22): 2 oszlop (Orzo, Ugyelet)<br>
+  &rarr; Jelenlegi layout: <b>5 oszlop egymas mellett</b>, de az ejszakas oszlopok 6-14 kozott uresek,
+  a nappali oszlopok 14-22 kozott uresek. <b>2x szeles kepernyot igenyel.</b><br><br>
+  Egy worker NEM szerepelhet 2 shiftben &rarr; az oszlopok NEM oszthatoak meg workerek kozott shiftek kozott.
+</div>
+
+<div class="section-title">Jelenlegi: minden oszlop egymas mellett</div>
+<div class="breakdown-container">
+  <div class="time-axis" style="padding-top:62px;">
+    <div class="time-tick">6:00</div><div class="time-tick">7:00</div><div class="time-tick">8:00</div><div class="time-tick">9:00</div>
+    <div class="time-tick">10:00</div><div class="time-tick">11:00</div><div class="time-tick">12:00</div><div class="time-tick">13:00</div>
+    <div class="time-tick">14:00</div><div class="time-tick">15:00</div><div class="time-tick">16:00</div><div class="time-tick">17:00</div>
+    <div class="time-tick">18:00</div><div class="time-tick">19:00</div><div class="time-tick">20:00</div><div class="time-tick">21:00</div>
+  </div>
+
+  <!-- Day shift: 3 columns, blocks only 6-14 = 0-240px -->
+  <div class="column-wrapper" style="width:80px;">
+    <div class="col-label shift-day">NAPPALI</div>
+    <div class="worker-slot assigned">Anna</div>
+    <div class="blocks-area shift-day-col" style="height:480px;">
+      <div class="block sk1" style="top:0;height:118px;left:2px;right:2px;"><span class="bn">Fekteto</span><span class="bt">6-10</span></div>
+      <div class="block sk1" style="top:121px;height:118px;left:2px;right:2px;"><span class="bn">Fekteto</span><span class="bt">10-14</span></div>
+      <!-- 14-22: URES -->
+    </div>
+  </div>
+  <div class="column-wrapper" style="width:80px;">
+    <div class="col-label shift-day">NAPPALI</div>
+    <div class="worker-slot assigned">Bela</div>
+    <div class="blocks-area shift-day-col" style="height:480px;">
+      <div class="block sk2" style="top:0;height:118px;left:2px;right:2px;"><span class="bn">Vizsgalo</span><span class="bt">6-10</span></div>
+      <div class="block sk2" style="top:121px;height:118px;left:2px;right:2px;"><span class="bn">Vizsgalo</span><span class="bt">10-14</span></div>
+    </div>
+  </div>
+  <div class="column-wrapper" style="width:80px;">
+    <div class="col-label shift-day">NAPPALI</div>
+    <div class="worker-slot assigned">Csilla</div>
+    <div class="blocks-area shift-day-col" style="height:480px;">
+      <div class="block sk3" style="top:0;height:118px;left:2px;right:2px;"><span class="bn">Admin</span><span class="bt">6-10</span></div>
+      <div class="block sk3" style="top:121px;height:118px;left:2px;right:2px;"><span class="bn">Admin</span><span class="bt">10-14</span></div>
+    </div>
+  </div>
+
+  <!-- Night shift: 2 columns, blocks only 14-22 = 240-480px -->
+  <div class="column-wrapper" style="width:80px;">
+    <div class="col-label shift-night">EJSZAKAS</div>
+    <div class="worker-slot assigned">David</div>
+    <div class="blocks-area shift-night-col" style="height:480px;">
+      <div class="block sk4" style="top:240px;height:118px;left:2px;right:2px;"><span class="bn">Orzo</span><span class="bt">14-18</span></div>
+      <div class="block sk4" style="top:361px;height:118px;left:2px;right:2px;"><span class="bn">Orzo</span><span class="bt">18-22</span></div>
+    </div>
+  </div>
+  <div class="column-wrapper" style="width:80px;">
+    <div class="col-label shift-night">EJSZAKAS</div>
+    <div class="worker-slot assigned">Eva</div>
+    <div class="blocks-area shift-night-col" style="height:480px;">
+      <div class="block sk2" style="top:240px;height:118px;left:2px;right:2px;"><span class="bn">Ugyelet</span><span class="bt">14-18</span></div>
+      <div class="block sk2" style="top:361px;height:118px;left:2px;right:2px;"><span class="bn">Ugyelet</span><span class="bt">18-22</span></div>
+    </div>
+  </div>
+</div>
+
+<div class="info-box" style="margin-top:16px;">
+  <b class="con">Problema:</b> 5 oszlop, de mindegyik fele ures. Horizontalisan szeles, vertikalisan pazarlo.<br>
+  Mobilon 2-3 oszlop fer el egyidoben &rarr; sokat kell scrollozni.
+</div>
+</div>
+
+<!-- ══════════ PAGE 1: A) Oszlop ujrahasznalas ══════════ -->
+<div class="page" id="page-1">
+<div class="info-box">
+  <b>A) Oszlop ujrahasznalas</b><br>
+  Ha a nappali (6-14) es ejszakas (14-22) <b>nem fedi egymast idoben</b>, ugyanaz az oszlop-pozicio
+  megosztható: felul nappali worker+skillek, alul ejszakas worker+skillek.<br>
+  Minden oszlop-pozicio <b>2 worker slotot</b> kap (nappali + ejszakas).
+</div>
+
+<div class="section-title">A) Megosztott oszlopok — 3 pozicio eleg</div>
+<div class="breakdown-container">
+  <div class="time-axis" style="padding-top:82px;">
+    <div class="time-tick">6:00</div><div class="time-tick">7:00</div><div class="time-tick">8:00</div><div class="time-tick">9:00</div>
+    <div class="time-tick">10:00</div><div class="time-tick">11:00</div><div class="time-tick">12:00</div><div class="time-tick">13:00</div>
+    <div class="time-tick">14:00</div><div class="time-tick">15:00</div><div class="time-tick">16:00</div><div class="time-tick">17:00</div>
+    <div class="time-tick">18:00</div><div class="time-tick">19:00</div><div class="time-tick">20:00</div><div class="time-tick">21:00</div>
+  </div>
+
+  <!-- Col 1: Day=Anna/Fekteto, Night=David/Orzo -->
+  <div class="column-wrapper" style="width:90px;">
+    <div class="col-label shift-day" style="font-size:7px;">NAPPALI</div>
+    <div class="worker-slot assigned" style="height:32px;font-size:9px;">Anna</div>
+    <div class="col-label shift-night" style="font-size:7px;">EJSZAKAS</div>
+    <div class="worker-slot assigned" style="height:32px;font-size:9px;">David</div>
+    <div class="blocks-area" style="height:480px;">
+      <!-- Shift separator at 14:00 = 240px -->
+      <div class="shift-separator" style="top:240px;"></div>
+
+      <!-- Day: Fekteto 6-10, 10-14 -->
+      <div class="block sk1" style="top:0;height:118px;left:2px;right:2px;"><span class="bn">Fekteto</span><span class="bt">6-10</span></div>
+      <div class="block sk1" style="top:121px;height:118px;left:2px;right:2px;"><span class="bn">Fekteto</span><span class="bt">10-14</span></div>
+
+      <!-- Night: Orzo 14-18, 18-22 -->
+      <div class="block sk4" style="top:241px;height:118px;left:2px;right:2px;"><span class="bn">Orzo</span><span class="bt">14-18</span></div>
+      <div class="block sk4" style="top:361px;height:118px;left:2px;right:2px;"><span class="bn">Orzo</span><span class="bt">18-22</span></div>
+    </div>
+  </div>
+
+  <!-- Col 2: Day=Bela/Vizsgalo, Night=Eva/Ugyelet -->
+  <div class="column-wrapper" style="width:90px;">
+    <div class="col-label shift-day" style="font-size:7px;">NAPPALI</div>
+    <div class="worker-slot assigned" style="height:32px;font-size:9px;">Bela</div>
+    <div class="col-label shift-night" style="font-size:7px;">EJSZAKAS</div>
+    <div class="worker-slot assigned" style="height:32px;font-size:9px;">Eva</div>
+    <div class="blocks-area" style="height:480px;">
+      <div class="shift-separator" style="top:240px;"></div>
+
+      <div class="block sk2" style="top:0;height:118px;left:2px;right:2px;"><span class="bn">Vizsgalo</span><span class="bt">6-10</span></div>
+      <div class="block sk2" style="top:121px;height:118px;left:2px;right:2px;"><span class="bn">Vizsgalo</span><span class="bt">10-14</span></div>
+
+      <div class="block sk2" style="top:241px;height:118px;left:2px;right:2px;"><span class="bn">Ugyelet</span><span class="bt">14-18</span></div>
+      <div class="block sk2" style="top:361px;height:118px;left:2px;right:2px;"><span class="bn">Ugyelet</span><span class="bt">18-22</span></div>
+    </div>
+  </div>
+
+  <!-- Col 3: Day=Csilla/Admin, Night=ures -->
+  <div class="column-wrapper" style="width:90px;">
+    <div class="col-label shift-day" style="font-size:7px;">NAPPALI</div>
+    <div class="worker-slot assigned" style="height:32px;font-size:9px;">Csilla</div>
+    <div class="col-label shift-night" style="font-size:7px;">EJSZAKAS</div>
+    <div class="worker-slot" style="height:32px;font-size:9px;">—</div>
+    <div class="blocks-area" style="height:480px;">
+      <div class="shift-separator" style="top:240px;"></div>
+
+      <div class="block sk3" style="top:0;height:118px;left:2px;right:2px;"><span class="bn">Admin</span><span class="bt">6-10</span></div>
+      <div class="block sk3" style="top:121px;height:118px;left:2px;right:2px;"><span class="bn">Admin</span><span class="bt">10-14</span></div>
+    </div>
+  </div>
+</div>
+
+<div class="info-box" style="margin-top:16px;">
+  <span class="pro"><b>+</b> Kompakt: 3 pozicio 5 helyett</span><br>
+  <span class="pro"><b>+</b> Nincs ures feher folt — az idosav kihasznalt</span><br>
+  <span class="pro"><b>+</b> Mobilon elfer</span><br><br>
+  <span class="con"><b>-</b> 2 worker slot per oszlop — bonyolultabb header</span><br>
+  <span class="con"><b>-</b> Ha a shiftek atfednek (pl. 6-15 es 13-22), nem mukodik</span><br>
+  <span class="con"><b>-</b> Lock/drag logika bonyolultabb (melyik shiftre vonatkozik?)</span>
+</div>
+</div>
+
+<!-- ══════════ PAGE 2: B) Shift savok ══════════ -->
+<div class="page" id="page-2">
+<div class="info-box">
+  <b>B) Shift savok (horizontal separator)</b><br>
+  Minden shift <b>kulon horizontal sav</b>. Vertikalisan scrollozhato.
+  Minden savnak sajat oszlopai, sajat worker slotjai.<br>
+  A ket sav egymas alatt, kulon shift keret.
+</div>
+
+<div class="section-title">B) Shift savok — kulon szekcio shiftenként</div>
+
+<!-- Day shift section -->
+<div style="border:1.5px solid rgba(232,160,64,0.4);border-radius:10px;padding:8px;margin-bottom:12px;background:rgba(232,160,64,0.03);">
+  <div style="font-size:11px;font-weight:700;color:#e8a040;margin-bottom:6px;">NAPPALI SHIFT (6:00–14:00)</div>
+  <div class="breakdown-container">
+    <div class="time-axis" style="padding-top:50px;">
+      <div class="time-tick">6:00</div><div class="time-tick">7:00</div><div class="time-tick">8:00</div><div class="time-tick">9:00</div>
+      <div class="time-tick">10:00</div><div class="time-tick">11:00</div><div class="time-tick">12:00</div><div class="time-tick">13:00</div>
+    </div>
+    <div class="column-wrapper" style="width:85px;">
+      <div class="worker-slot assigned" style="height:38px;font-size:9px;">Anna</div>
+      <div class="blocks-area" style="height:240px;">
+        <div class="block sk1" style="top:0;height:118px;left:2px;right:2px;"><span class="bn">Fekteto</span><span class="bt">6-10</span></div>
+        <div class="block sk1" style="top:121px;height:118px;left:2px;right:2px;"><span class="bn">Fekteto</span><span class="bt">10-14</span></div>
+      </div>
+    </div>
+    <div class="column-wrapper" style="width:85px;">
+      <div class="worker-slot assigned" style="height:38px;font-size:9px;">Bela</div>
+      <div class="blocks-area" style="height:240px;">
+        <div class="block sk2" style="top:0;height:118px;left:2px;right:2px;"><span class="bn">Vizsgalo</span><span class="bt">6-10</span></div>
+        <div class="block sk2" style="top:121px;height:118px;left:2px;right:2px;"><span class="bn">Vizsgalo</span><span class="bt">10-14</span></div>
+      </div>
+    </div>
+    <div class="column-wrapper" style="width:85px;">
+      <div class="worker-slot assigned" style="height:38px;font-size:9px;">Csilla</div>
+      <div class="blocks-area" style="height:240px;">
+        <div class="block sk3" style="top:0;height:118px;left:2px;right:2px;"><span class="bn">Admin</span><span class="bt">6-10</span></div>
+        <div class="block sk3" style="top:121px;height:118px;left:2px;right:2px;"><span class="bn">Admin</span><span class="bt">10-14</span></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Night shift section -->
+<div style="border:1.5px solid rgba(64,96,160,0.4);border-radius:10px;padding:8px;background:rgba(64,96,160,0.03);">
+  <div style="font-size:11px;font-weight:700;color:#4060a0;margin-bottom:6px;">EJSZAKAS SHIFT (14:00–22:00)</div>
+  <div class="breakdown-container">
+    <div class="time-axis" style="padding-top:50px;">
+      <div class="time-tick">14:00</div><div class="time-tick">15:00</div><div class="time-tick">16:00</div><div class="time-tick">17:00</div>
+      <div class="time-tick">18:00</div><div class="time-tick">19:00</div><div class="time-tick">20:00</div><div class="time-tick">21:00</div>
+    </div>
+    <div class="column-wrapper" style="width:85px;">
+      <div class="worker-slot assigned" style="height:38px;font-size:9px;">David</div>
+      <div class="blocks-area" style="height:240px;">
+        <div class="block sk4" style="top:0;height:118px;left:2px;right:2px;"><span class="bn">Orzo</span><span class="bt">14-18</span></div>
+        <div class="block sk4" style="top:121px;height:118px;left:2px;right:2px;"><span class="bn">Orzo</span><span class="bt">18-22</span></div>
+      </div>
+    </div>
+    <div class="column-wrapper" style="width:85px;">
+      <div class="worker-slot assigned" style="height:38px;font-size:9px;">Eva</div>
+      <div class="blocks-area" style="height:240px;">
+        <div class="block sk2" style="top:0;height:118px;left:2px;right:2px;"><span class="bn">Ugyelet</span><span class="bt">14-18</span></div>
+        <div class="block sk2" style="top:121px;height:118px;left:2px;right:2px;"><span class="bn">Ugyelet</span><span class="bt">18-22</span></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="info-box" style="margin-top:16px;">
+  <span class="pro"><b>+</b> Tiszta: minden shift kulon blokk, sajat idotengelylyel</span><br>
+  <span class="pro"><b>+</b> Atfedo shiftek is mukodnek (kulon idotengely)</span><br>
+  <span class="pro"><b>+</b> Lock/drag logika egyertelmu (melyik shift savban vagyunk)</span><br>
+  <span class="pro"><b>+</b> Mobilon horizontalisan elfer (max 3 oszlop shiftenként)</span><br><br>
+  <span class="con"><b>-</b> Vertikalisan tobb hely (ket kulon Gantt chart)</span><br>
+  <span class="con"><b>-</b> Nem latszik az ido folytonossag a shiftek kozott</span><br>
+  <span class="con"><b>-</b> Ha 3+ shift van, sokat kell scrollozni vertikalisan</span>
+</div>
+</div>
+
+<!-- ══════════ PAGE 3: C) Shift tabek ══════════ -->
+<div class="page" id="page-3">
+<div class="info-box">
+  <b>C) Shift tabek</b><br>
+  Minden shift <b>kulon tab/ful</b>. A user valt kozottuk.<br>
+  Egyszerre egy shift latszik, de az teljes szelessegben.
+</div>
+
+<div class="section-title">C) Shift tabek — egy shift latszik egyidoben</div>
+
+<div class="tab-bar">
+  <div class="tab-btn active shift-day" onclick="showShiftTab(0)">Nappali (6-14)</div>
+  <div class="tab-btn shift-night" onclick="showShiftTab(1)">Ejszakas (14-22)</div>
+</div>
+
+<div id="shift-tab-0">
+  <div class="breakdown-container">
+    <div class="time-axis" style="padding-top:50px;">
+      <div class="time-tick">6:00</div><div class="time-tick">7:00</div><div class="time-tick">8:00</div><div class="time-tick">9:00</div>
+      <div class="time-tick">10:00</div><div class="time-tick">11:00</div><div class="time-tick">12:00</div><div class="time-tick">13:00</div>
+    </div>
+    <div class="column-wrapper" style="width:95px;">
+      <div class="worker-slot assigned">Anna</div>
+      <div class="blocks-area" style="height:240px;">
+        <div class="block sk1" style="top:0;height:118px;left:2px;right:2px;"><span class="bn">Fekteto</span><span class="bt">6-10</span></div>
+        <div class="block sk1" style="top:121px;height:118px;left:2px;right:2px;"><span class="bn">Fekteto</span><span class="bt">10-14</span></div>
+      </div>
+    </div>
+    <div class="column-wrapper" style="width:95px;">
+      <div class="worker-slot assigned">Bela</div>
+      <div class="blocks-area" style="height:240px;">
+        <div class="block sk2" style="top:0;height:118px;left:2px;right:2px;"><span class="bn">Vizsgalo</span><span class="bt">6-10</span></div>
+        <div class="block sk2" style="top:121px;height:118px;left:2px;right:2px;"><span class="bn">Vizsgalo</span><span class="bt">10-14</span></div>
+      </div>
+    </div>
+    <div class="column-wrapper" style="width:95px;">
+      <div class="worker-slot assigned">Csilla</div>
+      <div class="blocks-area" style="height:240px;">
+        <div class="block sk3" style="top:0;height:118px;left:2px;right:2px;"><span class="bn">Admin</span><span class="bt">6-10</span></div>
+        <div class="block sk3" style="top:121px;height:118px;left:2px;right:2px;"><span class="bn">Admin</span><span class="bt">10-14</span></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div id="shift-tab-1" style="display:none;">
+  <div class="breakdown-container">
+    <div class="time-axis" style="padding-top:50px;">
+      <div class="time-tick">14:00</div><div class="time-tick">15:00</div><div class="time-tick">16:00</div><div class="time-tick">17:00</div>
+      <div class="time-tick">18:00</div><div class="time-tick">19:00</div><div class="time-tick">20:00</div><div class="time-tick">21:00</div>
+    </div>
+    <div class="column-wrapper" style="width:95px;">
+      <div class="worker-slot assigned">David</div>
+      <div class="blocks-area" style="height:240px;">
+        <div class="block sk4" style="top:0;height:118px;left:2px;right:2px;"><span class="bn">Orzo</span><span class="bt">14-18</span></div>
+        <div class="block sk4" style="top:121px;height:118px;left:2px;right:2px;"><span class="bn">Orzo</span><span class="bt">18-22</span></div>
+      </div>
+    </div>
+    <div class="column-wrapper" style="width:95px;">
+      <div class="worker-slot assigned">Eva</div>
+      <div class="blocks-area" style="height:240px;">
+        <div class="block sk2" style="top:0;height:118px;left:2px;right:2px;"><span class="bn">Ugyelet</span><span class="bt">14-18</span></div>
+        <div class="block sk2" style="top:121px;height:118px;left:2px;right:2px;"><span class="bn">Ugyelet</span><span class="bt">18-22</span></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="info-box" style="margin-top:16px;">
+  <span class="pro"><b>+</b> Legegyszerubb UI — egy shift, teljes szelesseg</span><br>
+  <span class="pro"><b>+</b> Atfedo shiftek is mukodnek</span><br>
+  <span class="pro"><b>+</b> Oszlopok szelessege maximalizalhato</span><br><br>
+  <span class="con"><b>-</b> Nem lathato ket shift egyszerre</span><br>
+  <span class="con"><b>-</b> Valtogatni kell — kontextusvaltas</span><br>
+  <span class="con"><b>-</b> Nehezebb atlatni az egesz napot</span>
+</div>
+</div>
+
+<!-- ══════════ PAGE 4: Valos szcenario — mixed units ══════════ -->
+<div class="page" id="page-4">
+<div class="info-box">
+  <b>Valos szcenario — vegyes unitok egy napon:</b><br><br>
+  1. <b>Nappali shift</b> (6-14): Fekteto(tag1), Vizsgalo(tag2), Admin(tag1) &rarr; 2 oszlop (tag grouping)<br>
+  2. <b>Ejszakas shift</b> (14-22): Orzo, Ugyelet &rarr; 2 oszlop<br>
+  3. <b>Egyedi skill</b>: Admin 12-16 (user kulon dobta ra a napra, nincs shiftben)<br>
+  4. User <b>kidobta</b> a Vizsgalo 10-14-et a nappali shiftbol<br><br>
+  <b>Kerdes:</b> Hogyan fer el ez egyutt? Az oszlop-poziciok nem csak shiftekhez kotodnek.
+</div>
+
+<div class="section-title">Jelenlegi logika: minden kulon oszlop — 6 pozicio</div>
+<div class="breakdown-container">
+  <div class="time-axis" style="padding-top:62px;">
+    <div class="time-tick">6:00</div><div class="time-tick">7:00</div><div class="time-tick">8:00</div><div class="time-tick">9:00</div>
+    <div class="time-tick">10:00</div><div class="time-tick">11:00</div><div class="time-tick">12:00</div><div class="time-tick">13:00</div>
+    <div class="time-tick">14:00</div><div class="time-tick">15:00</div><div class="time-tick">16:00</div><div class="time-tick">17:00</div>
+    <div class="time-tick">18:00</div><div class="time-tick">19:00</div><div class="time-tick">20:00</div><div class="time-tick">21:00</div>
+  </div>
+
+  <!-- Nappali shift keret -->
+  <!-- Col 1: tag1 (Fekteto+Admin) -->
+  <div class="column-wrapper" style="width:80px;">
+    <div class="col-label shift-day">NAP tag1</div>
+    <div class="worker-slot assigned" style="height:36px;font-size:9px;">Anna</div>
+    <div class="blocks-area" style="height:480px;border-left:2px solid rgba(232,160,64,0.2);">
+      <!-- Nappali shift frame 6-14 -->
+      <div style="position:absolute;top:-2px;left:-1px;right:-1px;height:242px;border:1.5px solid rgba(232,160,64,0.3);border-radius:6px;background:rgba(232,160,64,0.03);z-index:0;"></div>
+      <div class="block sk1" style="top:0;height:58px;left:3px;right:40px;z-index:2;"><span class="bn">Fekt</span><span class="bt">6-10</span></div>
+      <div class="block sk3" style="top:0;height:58px;left:42px;right:3px;z-index:2;"><span class="bn">Adm</span><span class="bt">6-10</span></div>
+      <div class="block sk1" style="top:61px;height:58px;left:3px;right:40px;z-index:2;"><span class="bn">Fekt</span><span class="bt">8-12</span></div>
+      <div class="block sk3" style="top:61px;height:58px;left:42px;right:3px;z-index:2;"><span class="bn">Adm</span><span class="bt">8-12</span></div>
+      <div class="block sk1" style="top:121px;height:118px;left:3px;right:3px;z-index:2;"><span class="bn">Fekteto</span><span class="bt">10-14</span></div>
+    </div>
+  </div>
+
+  <!-- Col 2: tag2 (Vizsgalo) — de 10-14 kidobva! -->
+  <div class="column-wrapper" style="width:80px;">
+    <div class="col-label shift-day">NAP tag2</div>
+    <div class="worker-slot assigned" style="height:36px;font-size:9px;">Bela</div>
+    <div class="blocks-area" style="height:480px;border-left:2px solid rgba(232,160,64,0.2);">
+      <div style="position:absolute;top:-2px;left:-1px;right:-1px;height:242px;border:1.5px solid rgba(232,160,64,0.3);border-radius:6px;background:rgba(232,160,64,0.03);z-index:0;"></div>
+      <div class="block sk2" style="top:0;height:118px;left:3px;right:3px;z-index:2;"><span class="bn">Vizsgalo</span><span class="bt">6-10</span></div>
+      <!-- 10-14 KIDOBVA — ures! -->
+      <div style="position:absolute;top:122px;left:6px;right:6px;height:116px;border:1.5px dashed #ff6060;border-radius:5px;z-index:2;display:flex;align-items:center;justify-content:center;">
+        <span style="color:#ff6060;font-size:8px;font-weight:600;">KIDOBVA</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Col 3: Egyedi Admin 12-16 (nincs shiftben) -->
+  <div class="column-wrapper" style="width:80px;">
+    <div class="col-label" style="background:#607080;">EGYEDI</div>
+    <div class="worker-slot" style="height:36px;font-size:9px;">—</div>
+    <div class="blocks-area" style="height:480px;border-left:2px solid rgba(96,112,128,0.2);">
+      <!-- Admin 12-16 = top: (12-6)*30=180, height: 4*30=120 -->
+      <div class="block sk3" style="top:180px;height:118px;left:3px;right:3px;z-index:2;"><span class="bn">Admin</span><span class="bt">12-16 egyedi</span></div>
+    </div>
+  </div>
+
+  <!-- Ejszakas shift -->
+  <!-- Col 4: Orzo -->
+  <div class="column-wrapper" style="width:80px;">
+    <div class="col-label shift-night">EJ</div>
+    <div class="worker-slot assigned" style="height:36px;font-size:9px;">David</div>
+    <div class="blocks-area" style="height:480px;border-left:2px solid rgba(64,96,160,0.2);">
+      <div style="position:absolute;top:238px;left:-1px;right:-1px;height:242px;border:1.5px solid rgba(64,96,160,0.3);border-radius:6px;background:rgba(64,96,160,0.03);z-index:0;"></div>
+      <div class="block sk4" style="top:240px;height:118px;left:3px;right:3px;z-index:2;"><span class="bn">Orzo</span><span class="bt">14-18</span></div>
+      <div class="block sk4" style="top:361px;height:118px;left:3px;right:3px;z-index:2;"><span class="bn">Orzo</span><span class="bt">18-22</span></div>
+    </div>
+  </div>
+
+  <!-- Col 5: Ugyelet -->
+  <div class="column-wrapper" style="width:80px;">
+    <div class="col-label shift-night">EJ</div>
+    <div class="worker-slot assigned" style="height:36px;font-size:9px;">Eva</div>
+    <div class="blocks-area" style="height:480px;border-left:2px solid rgba(64,96,160,0.2);">
+      <div style="position:absolute;top:238px;left:-1px;right:-1px;height:242px;border:1.5px solid rgba(64,96,160,0.3);border-radius:6px;background:rgba(64,96,160,0.03);z-index:0;"></div>
+      <div class="block sk2" style="top:240px;height:118px;left:3px;right:3px;z-index:2;"><span class="bn">Ugyelet</span><span class="bt">14-18</span></div>
+      <div class="block sk2" style="top:361px;height:118px;left:3px;right:3px;z-index:2;"><span class="bn">Ugyelet</span><span class="bt">18-22</span></div>
+    </div>
+  </div>
+</div>
+
+<div class="info-box" style="margin-top:16px;">
+  <b>Problemak:</b><br>
+  &bull; <b>5 oszlop</b>, de a nappali oszlopok 14-22 kozott uresek, az ejszakas oszlopok 6-14 kozott uresek<br>
+  &bull; Az egyedi Admin 12-16 oszlop szinte teljesen ures (1 blokk a 16-bol)<br>
+  &bull; Mobilon <b>alig latszik 2 oszlop</b> egyidoben, 5-hoz sokat kell scrollozni<br><br>
+
+  <b>De nem shiftenkent gondolkodhatunk!</b><br>
+  A user <b>szabadon</b> dobja ra a napra: shifteket, role-okat, egyedi skilleket.<br>
+  Kidobhat skilleket shiftekbol. Az eredmeny: <b>vegyes oszlopok</b>, amik nem feltetlenul tartoznak egy shifthez.<br><br>
+
+  <b>Az oszlop az egyseges egyseg</b> — nem a shift. Minden oszlop:<br>
+  &bull; Egyedi szin<br>
+  &bull; Egyedi nev<br>
+  &bull; Lock gomb<br>
+  &bull; Worker slot<br>
+  &bull; Benne skill blokkok (amik lehetnek shift-bol, role-bol, vagy egyediek)<br><br>
+
+  <b>Kerdes ami nyitott:</b> Az ejszakas oszlopok (14-22) becsusztathatoak-e a nappali oszlopok (6-14) <b>ala</b>,<br>
+  ha nincs idoatfedes? Vagy mindig kulon pozicio?
+</div>
+</div>
+
+<!-- ══════════ PAGE 5: Szabalyok vizualizacio ══════════ -->
+<div class="page" id="page-5">
+<div class="info-box">
+  <b>Deploy + Drag szabalyok osszefoglalasa:</b>
+</div>
+
+<!-- Rule 1: Shift -->
+<div style="border:1.5px solid #e8a040;border-radius:10px;padding:10px;margin-bottom:12px;background:rgba(232,160,64,0.03);">
+  <div style="font-size:12px;font-weight:700;color:#e8a040;margin-bottom:6px;">1. SHIFT = zaart hatar, de bovitheto</div>
+  <div style="font-size:11px;line-height:1.7;">
+    &bull; Skill <b>NEM huzhato KI</b> a shiftbol<br>
+    &bull; Shiften kivuli skill <b>NEM huzhato BE</b> a shiftbe<br>
+    &bull; Shift <b>bovitheto</b>: uj ures oszlop beszurhato melle, HA a szomszedos pozicio ures<br>
+    &bull; Ha a szomszedos pozicioban skill/oszlop van &rarr; <b>NEM bovitheto</b><br>
+    &bull; Az egesz shift <b>egyutt mozog</b> (oszlopok + workerek)<br>
+    &bull; Shiften belul a skillek szabadon atrendezhetek
+  </div>
+  <div class="breakdown-container" style="margin-top:8px;">
+    <div style="display:flex;gap:4px;align-items:center;">
+      <!-- Shift with 1 col -->
+      <div style="width:75px;">
+        <div class="col-label shift-day" style="font-size:7px;">SHIFT (1 oszlop)</div>
+        <div style="border:1.5px solid rgba(232,160,64,0.4);border-radius:6px;padding:4px;background:rgba(232,160,64,0.05);height:60px;">
+          <div style="background:linear-gradient(135deg,#e06040,#c04828);border-radius:4px;padding:2px 4px;color:white;font-size:7px;font-weight:600;margin-bottom:2px;">Fekt 8-12</div>
+          <div style="background:linear-gradient(135deg,#e06040,#c04828);border-radius:4px;padding:2px 4px;color:white;font-size:7px;font-weight:600;">Fekt 12-16</div>
+        </div>
+      </div>
+      <div style="color:#50ff90;font-size:10px;font-weight:700;">+skill<br>&#10230;</div>
+      <!-- Shift expanded to 2 cols -->
+      <div style="width:120px;">
+        <div class="col-label shift-day" style="font-size:7px;">SHIFT (2 oszlop — megno!)</div>
+        <div style="border:1.5px solid rgba(232,160,64,0.4);border-radius:6px;padding:4px;background:rgba(232,160,64,0.05);height:60px;display:flex;gap:3px;">
+          <div style="flex:1;">
+            <div style="background:linear-gradient(135deg,#e06040,#c04828);border-radius:4px;padding:2px 3px;color:white;font-size:7px;font-weight:600;margin-bottom:2px;">Fekt 8-12</div>
+            <div style="background:linear-gradient(135deg,#e06040,#c04828);border-radius:4px;padding:2px 3px;color:white;font-size:7px;font-weight:600;">Fekt 12-16</div>
+          </div>
+          <div style="flex:1;">
+            <div style="background:linear-gradient(135deg,#50b060,#388040);border-radius:4px;padding:2px 3px;color:white;font-size:7px;font-weight:600;">Adm 8-14</div>
+            <div style="font-size:6px;color:#50ff90;text-align:center;margin-top:4px;">&#x2191; bekerult</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Rule 2: Standalone skill + merge rules -->
+<div style="border:1.5px solid #607080;border-radius:10px;padding:10px;margin-bottom:12px;background:rgba(96,112,128,0.03);">
+  <div style="font-size:12px;font-weight:700;color:#90a0b0;margin-bottom:6px;">2. SKILL OSSZEVONOAS — atfedes szamit</div>
+  <div style="font-size:11px;line-height:1.7;">
+    <b>NEM atfedo skillek</b> (pl. 8-12 es 12-16):<br>
+    &bull; <b>Kezzel osszeolvaszthatok</b> egy oszlopba (egymas ala huzas)<br><br>
+    <b>ATFEDO skillek</b> (pl. 8-12 es 10-14):<br>
+    &bull; <b>NEM olvaszthatoak ossze kezzel</b><br>
+    &bull; Csak <b>Role mappaba dobva</b> kerulhetnek egy oszlopba<br>
+    &bull; A Role engedelyezi az atfedest (egy worker, parhuzamos feladatok)
+  </div>
+  <div style="display:flex;gap:12px;margin-top:8px;">
+    <div style="flex:1;border:1px solid #50ff90;border-radius:6px;padding:6px;text-align:center;">
+      <div style="font-size:8px;color:#50ff90;font-weight:700;margin-bottom:4px;">&#10003; NEM ATFEDO</div>
+      <div style="background:linear-gradient(135deg,#e06040,#c04828);border-radius:3px;padding:2px;color:white;font-size:7px;font-weight:600;margin-bottom:1px;">8-12</div>
+      <div style="background:linear-gradient(135deg,#50b060,#388040);border-radius:3px;padding:2px;color:white;font-size:7px;font-weight:600;">12-16</div>
+      <div style="font-size:7px;color:#50ff90;margin-top:2px;">&#8593; egy oszlop, kezzel</div>
+    </div>
+    <div style="flex:1;border:1px solid #ff6060;border-radius:6px;padding:6px;text-align:center;">
+      <div style="font-size:8px;color:#ff6060;font-weight:700;margin-bottom:4px;">&#10007; ATFEDO</div>
+      <div style="background:linear-gradient(135deg,#e06040,#c04828);border-radius:3px;padding:2px;color:white;font-size:7px;font-weight:600;margin-bottom:1px;">8-12</div>
+      <div style="background:linear-gradient(135deg,#50b060,#388040);border-radius:3px;padding:2px;color:white;font-size:7px;font-weight:600;">10-14</div>
+      <div style="font-size:7px;color:#ff6060;margin-top:2px;">&#10007; csak Role-ban!</div>
+    </div>
+  </div>
+</div>
+
+<!-- Rule 3: Role -->
+<div style="border:1.5px solid #9060c0;border-radius:10px;padding:10px;margin-bottom:12px;background:rgba(144,96,192,0.03);">
+  <div style="font-size:12px;font-weight:700;color:#b080e0;margin-bottom:6px;">3. ROLE = keret (shift-fugg&ouml;)</div>
+  <div style="font-size:11px;line-height:1.7;">
+    <b>Role NINCS shiftben:</b><br>
+    &bull; Elemek kidobhatoak / bedobhatoak <b>de csak shiften kivuli elemek</b><br><br>
+    <b>Role SHIFTBEN van:</b><br>
+    &bull; Customizalhato, <b>de csak shiften beluli skillekkel</b><br>
+    &bull; Shiften kivuli skill NEM huzhato be a Role-ba
+  </div>
+</div>
+
+<!-- Rule 4: Tag vs Shift conflict -->
+<div style="border:1.5px solid #ffcc00;border-radius:10px;padding:10px;margin-bottom:12px;background:rgba(255,204,0,0.03);">
+  <div style="font-size:12px;font-weight:700;color:#ffcc00;margin-bottom:6px;">4. TAG vs SHIFT — shift erosebb</div>
+  <div style="font-size:11px;line-height:1.7;margin-bottom:10px;">
+    Ha <b>tag1 skill A</b> shiftben van, es <b>tag1 skill B</b> shiften kivul:<br>
+    &rarr; NEM kerulnek egy oszlopba! A shift hatar erosebb.<br>
+    &rarr; A shiften belul es kivul <b>kulon tag1 oszlopok</b> keletkeznek.
+  </div>
+
+  <div class="breakdown-container">
+    <div class="time-axis" style="padding-top:30px;">
+      <div class="time-tick">8:00</div><div class="time-tick">9:00</div><div class="time-tick">10:00</div><div class="time-tick">11:00</div>
+      <div class="time-tick">12:00</div><div class="time-tick">13:00</div>
+    </div>
+
+    <!-- Shift keretben: tag1 Fekteto -->
+    <div class="column-wrapper" style="width:90px;">
+      <div class="col-label shift-day" style="font-size:7px;">SHIFTBEN tag1</div>
+      <div class="worker-slot assigned" style="height:30px;font-size:9px;">Anna</div>
+      <div class="blocks-area" style="height:180px;">
+        <div style="position:absolute;top:-2px;left:-1px;right:-1px;height:184px;border:1.5px solid rgba(232,160,64,0.4);border-radius:6px;background:rgba(232,160,64,0.04);z-index:0;"></div>
+        <div class="block sk1" style="top:0;height:88px;left:3px;right:3px;z-index:2;"><span class="bn">Fekteto</span><span class="bt">8-11 tag1</span></div>
+        <div class="block sk1" style="top:91px;height:88px;left:3px;right:3px;z-index:2;"><span class="bn">Fekteto</span><span class="bt">11-14 tag1</span></div>
+      </div>
+    </div>
+
+    <!-- Shift keretben: tag2 Vizsgalo -->
+    <div class="column-wrapper" style="width:90px;">
+      <div class="col-label shift-day" style="font-size:7px;">SHIFTBEN tag2</div>
+      <div class="worker-slot assigned" style="height:30px;font-size:9px;">Bela</div>
+      <div class="blocks-area" style="height:180px;">
+        <div style="position:absolute;top:-2px;left:-1px;right:-1px;height:184px;border:1.5px solid rgba(232,160,64,0.4);border-radius:6px;background:rgba(232,160,64,0.04);z-index:0;"></div>
+        <div class="block sk2" style="top:0;height:88px;left:3px;right:3px;z-index:2;"><span class="bn">Vizsgalo</span><span class="bt">8-11 tag2</span></div>
+        <div class="block sk2" style="top:91px;height:88px;left:3px;right:3px;z-index:2;"><span class="bn">Vizsgalo</span><span class="bt">11-14 tag2</span></div>
+      </div>
+    </div>
+
+    <!-- Elvaalaszto -->
+    <div style="display:flex;align-items:center;padding:0 6px;">
+      <div style="width:2px;height:180px;background:repeating-linear-gradient(180deg,#ffcc00 0,#ffcc00 6px,transparent 6px,transparent 12px);margin-top:30px;"></div>
+    </div>
+
+    <!-- Standalone: tag1 Admin (nem fer a shiftbe!) -->
+    <div class="column-wrapper" style="width:90px;">
+      <div class="col-label" style="background:#607080;font-size:7px;">KINT tag1</div>
+      <div class="worker-slot" style="height:30px;font-size:9px;">—</div>
+      <div class="blocks-area" style="height:180px;">
+        <div class="block sk3" style="top:0;height:88px;left:3px;right:3px;z-index:2;"><span class="bn">Admin</span><span class="bt">8-11 tag1</span></div>
+        <div class="block sk3" style="top:91px;height:88px;left:3px;right:3px;z-index:2;"><span class="bn">Admin</span><span class="bt">11-14 tag1</span></div>
+      </div>
+    </div>
+  </div>
+
+  <div style="font-size:10px;margin-top:8px;color:#ccc;line-height:1.5;">
+    Fekteto(tag1) a shiftben &mdash; Admin(tag1) kint.<br>
+    <b>Azonos tag, de kulon oszlop</b>, mert a shift hatar nem torheto at.<br>
+    Ha tobb tag1 skill lenne kint, azok <b>egyutt</b> lennenek a kinti tag1 oszlopban.
+  </div>
+</div>
+
+<!-- Rule 5: Oszlop muveletek -->
+<div style="border:1.5px solid #6a8cff;border-radius:10px;padding:10px;margin-bottom:12px;background:rgba(106,140,255,0.03);">
+  <div style="font-size:12px;font-weight:700;color:#6a8cff;margin-bottom:6px;">5. OSZLOP MUVELETEK</div>
+  <div style="font-size:11px;line-height:1.7;">
+    <b>Ures oszlop beszurasa:</b><br>
+    &bull; Barhova beszurhato ures oszlop (uj worker pozicio)<br>
+    &bull; Shift melle csak ha a szomszedos pozicio ures<br><br>
+    <b>Oszlop mozgatas:</b><br>
+    &bull; Egesz oszlop (worker + skill blokkok) athuzhatoa masik pozicioba<br>
+    &bull; Shift oszlop &rarr; csak <b>shiften belul</b> mozgathato (nem huzhatoa ki)<br>
+    &bull; Shiften kivuli oszlop &rarr; csak <b>shiften kivul</b> mozgathato (nem huzhatoa be shiftbe)<br>
+    &bull; Az egesz shift egyszerre mozgathato (minden oszlopa egyutt)<br><br>
+    <b>Torles (tobbszintu):</b><br>
+    &bull; <b>1 skill</b> torolheto oszlopbol (ha ures marad az oszlop, az is eltunhet)<br>
+    &bull; <b>Oszlop</b> torolheto (shiften belul is — shift oszlopszama csokken)<br>
+    &bull; <b>Egesz shift</b> torolheto (minden oszlopa + workere eltünik)<br>
+    &bull; <b>Role keret</b> torolheto &rarr; a benne levo skillek <b>szetbomlanak</b> kulon blokkokka
+  </div>
+  <div style="display:flex;gap:8px;margin-top:8px;">
+    <div style="flex:1;border:1px solid #6a8cff;border-radius:6px;padding:6px;text-align:center;">
+      <div style="font-size:8px;color:#6a8cff;font-weight:700;margin-bottom:4px;">+ URES OSZLOP</div>
+      <div style="display:flex;gap:2px;justify-content:center;">
+        <div style="width:20px;height:40px;border:1px solid #444;border-radius:3px;background:#1e1e38;"></div>
+        <div style="width:20px;height:40px;border:1.5px dashed #6a8cff;border-radius:3px;background:rgba(106,140,255,0.1);display:flex;align-items:center;justify-content:center;font-size:12px;color:#6a8cff;">+</div>
+        <div style="width:20px;height:40px;border:1px solid #444;border-radius:3px;background:#1e1e38;"></div>
+      </div>
+    </div>
+    <div style="flex:1;border:1px solid #6a8cff;border-radius:6px;padding:6px;text-align:center;">
+      <div style="font-size:8px;color:#6a8cff;font-weight:700;margin-bottom:4px;">MOZGATAS</div>
+      <div style="display:flex;gap:2px;justify-content:center;align-items:center;">
+        <div style="width:20px;height:40px;border:1px solid #e8a040;border-radius:3px;background:rgba(232,160,64,0.1);"></div>
+        <div style="font-size:10px;color:#6a8cff;">&#8644;</div>
+        <div style="width:20px;height:40px;border:1px solid #e8a040;border-radius:3px;background:rgba(232,160,64,0.1);"></div>
+      </div>
+      <div style="font-size:7px;color:#888;margin-top:2px;">worker + skillek egyutt</div>
+    </div>
+  </div>
+</div>
+
+<!-- Rule 6: Deploy priority -->
+<div style="border:1.5px solid #50ff90;border-radius:10px;padding:10px;margin-bottom:12px;background:rgba(80,255,144,0.03);">
+  <div style="font-size:12px;font-weight:700;color:#50ff90;margin-bottom:6px;">6. DEPLOY sorrend (erossegtol)</div>
+  <div style="font-size:11px;line-height:1.8;">
+    <b>1.</b> Shift hatar &mdash; semmilyen szabaly nem torheti at<br>
+    <b>2.</b> Role kotes &mdash; egy role = egy oszlop, shiften belul vagy kivul<br>
+    <b>3.</b> Tag csoportositas &mdash; azonos tag = azonos oszlop (DE csak azonos kontextuson belul!)<br>
+    <b>4.</b> Minimum oszlopszam &mdash; nem fedok egymasa ala, DE nem torheti at 1-2-3 szabalyokat
+  </div>
+</div>
+
+<div class="info-box">
+  <b>Jo igy a szabalyrendszer?</b> Ha igen, kovetkezo kerdes:<br>
+  az ejszakas shift oszlopai becsusztathatoak-e a nappali shift oszlopai ala (ha nincs idoatfedes)?
+</div>
+</div>
+
+<!-- ══════════ PAGE 6: Ket mode ══════════ -->
+<div class="page" id="page-6">
+<div class="info-box">
+  <b>Ket nezeti mod:</b><br><br>
+  <b>SUM MODE</b> (jelenlegi) — minden oszlop egymas mellett, egyetlen idotengelyen, egy oldalon<br>
+  <b>TAGOLT MODE</b> — user tetszoleges szamu oldalt hozhat letre, oszlopokat/shifteket oldalakra dobhat
+</div>
+
+<!-- SUM MODE -->
+<div class="section-title">SUM MODE — minden egy oldalon</div>
+<div style="border:1.5px solid #607080;border-radius:10px;padding:8px;margin-bottom:16px;background:rgba(96,112,128,0.03);">
+  <div class="breakdown-container">
+    <div class="time-axis" style="padding-top:50px;">
+      <div class="time-tick">6:00</div><div class="time-tick">8:00</div><div class="time-tick">10:00</div><div class="time-tick">12:00</div>
+      <div class="time-tick">14:00</div><div class="time-tick">16:00</div><div class="time-tick">18:00</div><div class="time-tick">20:00</div>
+    </div>
+    <div class="column-wrapper" style="width:55px;">
+      <div class="col-label shift-day" style="font-size:6px;">NAP</div>
+      <div class="worker-slot assigned" style="height:28px;font-size:8px;">Anna</div>
+      <div class="blocks-area" style="height:240px;">
+        <div style="position:absolute;top:-1px;left:-1px;right:-1px;height:122px;border:1px solid rgba(232,160,64,0.3);border-radius:4px;z-index:0;"></div>
+        <div class="block sk1" style="top:1px;height:58px;left:2px;right:2px;"><span class="bn" style="font-size:7px;">Fekt</span></div>
+        <div class="block sk1" style="top:61px;height:58px;left:2px;right:2px;"><span class="bn" style="font-size:7px;">Fekt</span></div>
+      </div>
+    </div>
+    <div class="column-wrapper" style="width:55px;">
+      <div class="col-label shift-day" style="font-size:6px;">NAP</div>
+      <div class="worker-slot assigned" style="height:28px;font-size:8px;">Bela</div>
+      <div class="blocks-area" style="height:240px;">
+        <div style="position:absolute;top:-1px;left:-1px;right:-1px;height:122px;border:1px solid rgba(232,160,64,0.3);border-radius:4px;z-index:0;"></div>
+        <div class="block sk2" style="top:1px;height:58px;left:2px;right:2px;"><span class="bn" style="font-size:7px;">Vizsg</span></div>
+        <div class="block sk2" style="top:61px;height:58px;left:2px;right:2px;"><span class="bn" style="font-size:7px;">Vizsg</span></div>
+      </div>
+    </div>
+    <div class="column-wrapper" style="width:55px;">
+      <div class="col-label" style="background:#607080;font-size:6px;">EGYEDI</div>
+      <div class="worker-slot" style="height:28px;font-size:8px;">—</div>
+      <div class="blocks-area" style="height:240px;">
+        <div class="block sk3" style="top:90px;height:58px;left:2px;right:2px;"><span class="bn" style="font-size:7px;">Adm</span></div>
+      </div>
+    </div>
+    <div class="column-wrapper" style="width:55px;">
+      <div class="col-label shift-night" style="font-size:6px;">EJ</div>
+      <div class="worker-slot assigned" style="height:28px;font-size:8px;">David</div>
+      <div class="blocks-area" style="height:240px;">
+        <div style="position:absolute;top:119px;left:-1px;right:-1px;height:122px;border:1px solid rgba(64,96,160,0.3);border-radius:4px;z-index:0;"></div>
+        <div class="block sk4" style="top:121px;height:58px;left:2px;right:2px;"><span class="bn" style="font-size:7px;">Orzo</span></div>
+        <div class="block sk4" style="top:181px;height:58px;left:2px;right:2px;"><span class="bn" style="font-size:7px;">Orzo</span></div>
+      </div>
+    </div>
+    <div class="column-wrapper" style="width:55px;">
+      <div class="col-label shift-night" style="font-size:6px;">EJ</div>
+      <div class="worker-slot assigned" style="height:28px;font-size:8px;">Eva</div>
+      <div class="blocks-area" style="height:240px;">
+        <div style="position:absolute;top:119px;left:-1px;right:-1px;height:122px;border:1px solid rgba(64,96,160,0.3);border-radius:4px;z-index:0;"></div>
+        <div class="block sk2" style="top:121px;height:58px;left:2px;right:2px;"><span class="bn" style="font-size:7px;">Ugy</span></div>
+        <div class="block sk2" style="top:181px;height:58px;left:2px;right:2px;"><span class="bn" style="font-size:7px;">Ugy</span></div>
+      </div>
+    </div>
+  </div>
+  <div style="font-size:10px;color:#888;margin-top:6px;">Egyetlen horizontalis scroll — minden latszik, de szeles lehet.</div>
+</div>
+
+<!-- TAGOLT MODE -->
+<div class="section-title">TAGOLT MODE — alapbol blokkok, oldalakra rendezheto</div>
+
+<div class="info-box">
+  <b>Alapertelmezett:</b> Minden blokk (shift, standalone) <b>egymas alatt egy lapon</b>, sajat idotengellyel (= B mód).<br>
+  A user innen <b>oldalakra rendezheti</b> a blokkokat. Egy oldalon <b>tobb blokk</b> is lehet.
+</div>
+
+<!-- Default: all blocks on one page, tag-aligned columns -->
+<div style="margin-bottom:12px;">
+  <div style="font-size:10px;color:#6a8cff;font-weight:700;margin-bottom:6px;">ALAPERTELMEZETT — egy oldal, azonos tagek egymas alatt, standard oszlopszelesseg:</div>
+  <div style="border:1.5px solid #444;border-radius:10px;padding:8px;background:rgba(255,255,255,0.02);">
+
+    <!-- Column headers (tags) -->
+    <div style="display:flex;gap:3px;margin-left:40px;margin-bottom:4px;">
+      <div style="width:60px;text-align:center;font-size:7px;font-weight:700;color:#e06040;background:rgba(224,96,64,0.15);border-radius:3px;padding:1px;">tag1</div>
+      <div style="width:60px;text-align:center;font-size:7px;font-weight:700;color:#4080d0;background:rgba(64,128,208,0.15);border-radius:3px;padding:1px;">tag2</div>
+      <div style="width:60px;text-align:center;font-size:7px;font-weight:700;color:#90a0b0;background:rgba(96,112,128,0.15);border-radius:3px;padding:1px;">egyedi</div>
+    </div>
+
+    <!-- Day shift block -->
+    <div style="display:flex;gap:0;margin-bottom:6px;">
+      <div style="width:40px;display:flex;align-items:center;">
+        <div style="font-size:8px;font-weight:700;color:#e8a040;writing-mode:vertical-rl;transform:rotate(180deg);letter-spacing:1px;">NAP</div>
+      </div>
+      <div style="flex:1;border:1.5px solid rgba(232,160,64,0.4);border-radius:6px;padding:4px;background:rgba(232,160,64,0.03);display:flex;gap:3px;">
+        <div style="width:60px;">
+          <div style="font-size:7px;color:#888;text-align:center;margin-bottom:2px;">Anna</div>
+          <div style="background:linear-gradient(135deg,#e06040,#c04828);border-radius:3px;padding:2px;color:white;font-size:6px;font-weight:600;margin-bottom:1px;text-align:center;">Fekt 6-10</div>
+          <div style="background:linear-gradient(135deg,#e06040,#c04828);border-radius:3px;padding:2px;color:white;font-size:6px;font-weight:600;text-align:center;">Fekt 10-14</div>
+        </div>
+        <div style="width:60px;">
+          <div style="font-size:7px;color:#888;text-align:center;margin-bottom:2px;">Bela</div>
+          <div style="background:linear-gradient(135deg,#4080d0,#2860a8);border-radius:3px;padding:2px;color:white;font-size:6px;font-weight:600;margin-bottom:1px;text-align:center;">Vizsg 6-10</div>
+          <div style="background:linear-gradient(135deg,#4080d0,#2860a8);border-radius:3px;padding:2px;color:white;font-size:6px;font-weight:600;text-align:center;">Vizsg 10-14</div>
+        </div>
+        <div style="width:60px;">
+          <!-- ures — nappali shiftben nincs egyedi -->
+        </div>
+      </div>
+    </div>
+
+    <!-- Night shift block — tag1 UNDER day tag1, tag2 UNDER day tag2 -->
+    <div style="display:flex;gap:0;margin-bottom:6px;">
+      <div style="width:40px;display:flex;align-items:center;">
+        <div style="font-size:8px;font-weight:700;color:#4060a0;writing-mode:vertical-rl;transform:rotate(180deg);letter-spacing:1px;">EJ</div>
+      </div>
+      <div style="flex:1;border:1.5px solid rgba(64,96,160,0.4);border-radius:6px;padding:4px;background:rgba(64,96,160,0.03);display:flex;gap:3px;">
+        <div style="width:60px;">
+          <div style="font-size:7px;color:#888;text-align:center;margin-bottom:2px;">David</div>
+          <div style="background:linear-gradient(135deg,#e06040,#a03818);border-radius:3px;padding:2px;color:white;font-size:6px;font-weight:600;margin-bottom:1px;text-align:center;">Fekt 14-18</div>
+          <div style="background:linear-gradient(135deg,#e06040,#a03818);border-radius:3px;padding:2px;color:white;font-size:6px;font-weight:600;text-align:center;">Fekt 18-22</div>
+        </div>
+        <div style="width:60px;">
+          <div style="font-size:7px;color:#888;text-align:center;margin-bottom:2px;">Eva</div>
+          <div style="background:linear-gradient(135deg,#4080d0,#2860a8);border-radius:3px;padding:2px;color:white;font-size:6px;font-weight:600;margin-bottom:1px;text-align:center;">Vizsg 14-18</div>
+          <div style="background:linear-gradient(135deg,#4080d0,#2860a8);border-radius:3px;padding:2px;color:white;font-size:6px;font-weight:600;text-align:center;">Vizsg 18-22</div>
+        </div>
+        <div style="width:60px;">
+          <!-- ures — ejszakas shiftben nincs egyedi -->
+        </div>
+      </div>
+    </div>
+
+    <!-- Standalone block — egyedi column aligned -->
+    <div style="display:flex;gap:0;">
+      <div style="width:40px;display:flex;align-items:center;">
+        <div style="font-size:8px;font-weight:700;color:#90a0b0;writing-mode:vertical-rl;transform:rotate(180deg);letter-spacing:1px;">+</div>
+      </div>
+      <div style="flex:1;border:1.5px solid rgba(96,112,128,0.4);border-radius:6px;padding:4px;background:rgba(96,112,128,0.03);display:flex;gap:3px;">
+        <div style="width:60px;">
+          <!-- ures tag1 pozicio -->
+        </div>
+        <div style="width:60px;">
+          <!-- ures tag2 pozicio -->
+        </div>
+        <div style="width:60px;">
+          <div style="font-size:7px;color:#888;text-align:center;margin-bottom:2px;">—</div>
+          <div style="background:linear-gradient(135deg,#50b060,#388040);border-radius:3px;padding:2px;color:white;font-size:6px;font-weight:600;text-align:center;">Admin 12-16</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Vertical tag alignment indicators -->
+    <div style="display:flex;gap:3px;margin-left:40px;margin-top:4px;">
+      <div style="width:60px;text-align:center;font-size:16px;color:rgba(224,96,64,0.3);">&#8597;</div>
+      <div style="width:60px;text-align:center;font-size:16px;color:rgba(64,128,208,0.3);">&#8597;</div>
+      <div style="width:60px;text-align:center;font-size:16px;color:rgba(96,112,128,0.3);">&#8597;</div>
+    </div>
+    <div style="font-size:8px;color:#888;text-align:center;margin-top:2px;">azonos tag = azonos oszlop pozicio, shiftek kozott vertikalisan igazitva</div>
+  </div>
+</div>
+
+<!-- User reorganized: 2 pages -->
+<div style="font-size:10px;color:#50ff90;font-weight:700;margin-bottom:6px;">&#8595; USER ATRENDEZI OLDALAKRA &#8595;</div>
+<div style="display:flex;gap:8px;flex-wrap:wrap;">
+
+  <!-- Page 1: Nappali + Egyedi -->
+  <div style="flex:1;min-width:170px;border:1.5px solid #50ff90;border-radius:10px;padding:8px;background:rgba(80,255,144,0.02);">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">
+      <span style="font-size:11px;font-weight:700;color:#50ff90;">1. oldal</span>
+      <span style="font-size:8px;color:#888;background:#333;padding:2px 6px;border-radius:4px;">user nevezte el</span>
+    </div>
+
+    <!-- Day shift block -->
+    <div style="border:1px solid rgba(232,160,64,0.4);border-radius:6px;padding:5px;margin-bottom:6px;background:rgba(232,160,64,0.03);">
+      <div style="font-size:8px;font-weight:700;color:#e8a040;margin-bottom:3px;">NAPPALI SHIFT</div>
+      <div style="display:flex;gap:3px;">
+        <div style="flex:1;">
+          <div style="font-size:7px;color:#888;text-align:center;">Anna</div>
+          <div style="background:linear-gradient(135deg,#e06040,#c04828);border-radius:3px;padding:2px;color:white;font-size:6px;font-weight:600;margin-bottom:1px;text-align:center;">Fekt 6-10</div>
+          <div style="background:linear-gradient(135deg,#e06040,#c04828);border-radius:3px;padding:2px;color:white;font-size:6px;font-weight:600;text-align:center;">Fekt 10-14</div>
+        </div>
+        <div style="flex:1;">
+          <div style="font-size:7px;color:#888;text-align:center;">Bela</div>
+          <div style="background:linear-gradient(135deg,#4080d0,#2860a8);border-radius:3px;padding:2px;color:white;font-size:6px;font-weight:600;margin-bottom:1px;text-align:center;">Vizsg 6-10</div>
+          <div style="background:linear-gradient(135deg,#4080d0,#2860a8);border-radius:3px;padding:2px;color:white;font-size:6px;font-weight:600;text-align:center;">Vizsg 10-14</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Standalone block on same page -->
+    <div style="border:1px solid rgba(96,112,128,0.4);border-radius:6px;padding:5px;background:rgba(96,112,128,0.03);">
+      <div style="font-size:8px;font-weight:700;color:#90a0b0;margin-bottom:3px;">EGYEDI</div>
+      <div style="display:flex;gap:3px;">
+        <div style="flex:1;">
+          <div style="font-size:7px;color:#888;text-align:center;">—</div>
+          <div style="background:linear-gradient(135deg,#50b060,#388040);border-radius:3px;padding:2px;color:white;font-size:6px;font-weight:600;text-align:center;">Admin 12-16</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Page 2: Ejszakas -->
+  <div style="flex:1;min-width:170px;border:1.5px solid #50ff90;border-radius:10px;padding:8px;background:rgba(80,255,144,0.02);">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">
+      <span style="font-size:11px;font-weight:700;color:#50ff90;">2. oldal</span>
+    </div>
+
+    <!-- Night shift block -->
+    <div style="border:1px solid rgba(64,96,160,0.4);border-radius:6px;padding:5px;background:rgba(64,96,160,0.03);">
+      <div style="font-size:8px;font-weight:700;color:#4060a0;margin-bottom:3px;">EJSZAKAS SHIFT</div>
+      <div style="display:flex;gap:3px;">
+        <div style="flex:1;">
+          <div style="font-size:7px;color:#888;text-align:center;">David</div>
+          <div style="background:linear-gradient(135deg,#9060c0,#7040a0);border-radius:3px;padding:2px;color:white;font-size:6px;font-weight:600;margin-bottom:1px;text-align:center;">Orzo 14-18</div>
+          <div style="background:linear-gradient(135deg,#9060c0,#7040a0);border-radius:3px;padding:2px;color:white;font-size:6px;font-weight:600;text-align:center;">Orzo 18-22</div>
+        </div>
+        <div style="flex:1;">
+          <div style="font-size:7px;color:#888;text-align:center;">Eva</div>
+          <div style="background:linear-gradient(135deg,#4080d0,#2860a8);border-radius:3px;padding:2px;color:white;font-size:6px;font-weight:600;margin-bottom:1px;text-align:center;">Ugy 14-18</div>
+          <div style="background:linear-gradient(135deg,#4080d0,#2860a8);border-radius:3px;padding:2px;color:white;font-size:6px;font-weight:600;text-align:center;">Ugy 18-22</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="info-box" style="margin-top:16px;">
+  <b>TAGOLT MODE:</b><br>
+  &bull; <b>Alapertelmezett:</b> minden blokk (shift/standalone) egymas alatt <b>egy lapon</b>, sajat idotengellyel (B mod)<br>
+  &bull; User <b>oldalakra rendezheti</b> a blokkokat — drag-gel athuzza masik oldalra<br>
+  &bull; Egy oldalon <b>tobb blokk</b> is lehet (pl. nappali shift + egyedi skill egyutt)<br>
+  &bull; <b>Shift egyutt mozog</b> oldalak kozott<br>
+  &bull; <b>Role elemei egyutt mozognak</b><br>
+  &bull; Standalone oszlopok szabadon<br>
+  &bull; Oldalak <b>hozzaadhatok / torolhetek / atnevezhetek</b><br>
+  &bull; Swipe navigacio oldalak kozott<br><br>
+  <span class="pro"><b>+</b> Alapbol B mod (blokkok egymas alatt) — nincs szeles layout</span><br>
+  <span class="pro"><b>+</b> User szabadon csoportosithat oldalakra</span><br>
+  <span class="pro"><b>+</b> Egy oldalon tobb blokk is ferhet</span><br>
+  <span class="pro"><b>+</b> SUM mode megmarad az osszegzo nezethez</span>
+</div>
+</div>
+
+<script>
+function showPage(idx) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.page-nav .page-btn').forEach(b => b.classList.remove('active'));
+  document.getElementById('page-' + idx).classList.add('active');
+  document.querySelectorAll('.page-nav .page-btn')[idx].classList.add('active');
+}
+function showShiftTab(idx) {
+  document.getElementById('shift-tab-0').style.display = idx === 0 ? 'block' : 'none';
+  document.getElementById('shift-tab-1').style.display = idx === 1 ? 'block' : 'none';
+  document.querySelectorAll('.tab-btn').forEach((b, i) => {
+    b.classList.toggle('active', i === idx);
+  });
+}
+</script>
+</body>
+</html>

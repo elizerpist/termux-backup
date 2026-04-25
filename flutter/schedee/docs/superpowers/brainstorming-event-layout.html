@@ -1,0 +1,518 @@
+<!DOCTYPE html>
+<html lang="hu">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Event Mode - Sum View Layout Options</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { background: #1a1a2e; color: #e0e0e0; font-family: -apple-system, sans-serif; padding: 16px; }
+  h1 { font-size: 18px; margin-bottom: 6px; color: #a0a0ff; }
+  .subtitle { font-size: 13px; color: #888; margin-bottom: 12px; }
+  .page-nav { display: flex; gap: 6px; margin-bottom: 16px; flex-wrap: wrap; }
+  .page-btn {
+    padding: 5px 12px; border-radius: 8px; border: 1px solid #3a3a5c;
+    background: #252545; color: #aaa; font-size: 11px; font-weight: 600;
+    cursor: pointer; transition: all 0.2s;
+  }
+  .page-btn:hover { background: #303060; color: #ccc; }
+  .page-btn.active { background: #4a4a8a; color: #fff; border-color: #6a6aaa; }
+  .page { display: none; }
+  .page.active { display: block; }
+  .info-box {
+    background: #252545; border: 1px solid #3a3a5c; border-radius: 8px;
+    padding: 12px; margin-bottom: 16px; font-size: 11px; line-height: 1.6;
+  }
+  .info-box b { color: #7eb8ff; }
+  .pro { color: #50ff90; }
+  .con { color: #ff6060; }
+  .section-title {
+    font-size: 14px; color: #a0a0ff; margin-top: 16px; margin-bottom: 8px;
+    padding-bottom: 4px; border-bottom: 1px solid #333;
+  }
+
+  /* Mock phone frame */
+  .phone {
+    width: 320px; height: 500px; border: 2px solid #444; border-radius: 20px;
+    background: #111122; overflow: hidden; position: relative; margin: 0 auto;
+  }
+  .phone-header {
+    height: 36px; background: #1e1e38; display: flex; align-items: center;
+    padding: 0 12px; border-bottom: 1px solid #333;
+  }
+  .phone-header .title { font-size: 11px; font-weight: 700; color: #e0e0e0; }
+  .phone-content { height: calc(100% - 36px); overflow-y: auto; padding: 8px; }
+
+  /* Time axis */
+  .time-col { width: 36px; flex-shrink: 0; }
+  .time-label { font-size: 8px; color: #555; height: 20px; text-align: right; padding-right: 4px; }
+
+  /* Column bars */
+  .col-bar {
+    width: 50px; flex-shrink: 0; margin-right: 3px; position: relative;
+    border-radius: 5px; overflow: hidden;
+  }
+  .col-header { font-size: 7px; text-align: center; color: #aaa; height: 14px; font-weight: 600; }
+  .bar-bg { background: rgba(255,255,255,0.04); border-radius: 4px; position: relative; }
+  .bar-fill {
+    position: absolute; left: 1px; right: 1px; border-radius: 3px;
+    display: flex; align-items: flex-end; padding: 2px;
+  }
+  .bar-label { font-size: 5px; color: white; font-weight: 600; }
+
+  /* Worker avatars */
+  .avatar {
+    width: 20px; height: 20px; border-radius: 50%; display: inline-flex;
+    align-items: center; justify-content: center; font-size: 8px; color: white; font-weight: 700;
+  }
+  .avatar-row { display: flex; gap: 2px; flex-wrap: wrap; justify-content: center; padding: 4px 2px; }
+
+  /* Event specific */
+  .event-bar {
+    border-radius: 5px; position: relative; overflow: hidden;
+  }
+  .event-fill {
+    border-radius: 4px; padding: 4px; display: flex; flex-direction: column; gap: 2px;
+  }
+
+  /* Separator */
+  .separator {
+    width: 2px; background: repeating-linear-gradient(180deg, #ffcc00 0, #ffcc00 4px, transparent 4px, transparent 8px);
+    margin: 0 4px; flex-shrink: 0;
+  }
+
+  /* Tab bar */
+  .tab-bar { display: flex; gap: 4px; padding: 4px 8px; }
+  .tab {
+    flex: 1; text-align: center; padding: 4px; border-radius: 6px; font-size: 9px;
+    font-weight: 600; cursor: pointer;
+  }
+  .tab.active { color: white; }
+  .tab.inactive { color: #666; background: transparent; border: 1px solid #333; }
+
+  .recommend { border: 2px solid #50ff90; }
+</style>
+</head>
+<body>
+
+<h1>Event Mode — Sum View Layout</h1>
+<p class="subtitle">Hogyan ferjen el event + beosztás együtt a sum nézetben?</p>
+
+<div class="page-nav">
+  <button class="page-btn active" onclick="showPage(0)">A) Tab valto</button>
+  <button class="page-btn" onclick="showPage(1)">B) Split (event|beosztas)</button>
+  <button class="page-btn" onclick="showPage(2)">C) Event hasab</button>
+  <button class="page-btn" onclick="showPage(3)">D) Event overlay sav</button>
+  <button class="page-btn" onclick="showPage(4)">E) Event sor felul</button>
+</div>
+
+<!-- ══════════ A) Tab váltó ══════════ -->
+<div class="page active" id="page-0">
+<div class="info-box">
+  <b>A) Tab váltó</b> — a sum view tetején Schedule/Event tab. Egyszerre egy típus látszik, teljes szélességben.
+</div>
+
+<div class="phone">
+  <div class="phone-header">
+    <span class="title">Sum View — Tab Valto</span>
+  </div>
+  <div class="phone-content">
+    <!-- Tabs -->
+    <div class="tab-bar">
+      <div class="tab inactive" style="background:rgba(232,160,64,0.15);border-color:rgba(232,160,64,0.3);color:#e8a040;">Beosztas</div>
+      <div class="tab active" style="background:linear-gradient(135deg,#4080d0,#2860a8);">Eventek</div>
+    </div>
+
+    <!-- Event view active -->
+    <div style="padding:6px;">
+      <div style="font-size:9px;color:#888;margin-bottom:6px;">Március 14, Péntek</div>
+
+      <!-- Event 1 -->
+      <div style="background:linear-gradient(135deg,#4080d0,#2860a8);border-radius:8px;padding:8px;margin-bottom:6px;">
+        <div style="font-size:11px;font-weight:700;color:white;">Továbbképzés</div>
+        <div style="font-size:8px;color:rgba(255,255,255,0.7);">10:00–12:00</div>
+        <div class="avatar-row" style="margin-top:4px;">
+          <div class="avatar" style="background:#e06040;">A</div>
+          <div class="avatar" style="background:#50b060;">B</div>
+          <div class="avatar" style="background:#d4a040;">C</div>
+          <div class="avatar" style="background:#9060c0;">D</div>
+          <div class="avatar" style="background:#607080;">E</div>
+        </div>
+      </div>
+
+      <!-- Event 2 -->
+      <div style="background:linear-gradient(135deg,#50b060,#388040);border-radius:8px;padding:8px;margin-bottom:6px;">
+        <div style="font-size:11px;font-weight:700;color:white;">Csapatépítés</div>
+        <div style="font-size:8px;color:rgba(255,255,255,0.7);">14:00–17:00</div>
+        <div class="avatar-row" style="margin-top:4px;">
+          <div class="avatar" style="background:#e06040;">A</div>
+          <div class="avatar" style="background:#50b060;">B</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="info-box" style="margin-top:12px;">
+  <span class="pro"><b>+</b> Tiszta — teljes szélesség, nincs zsúfoltság</span><br>
+  <span class="pro"><b>+</b> Egyszerű implementáció — tab toggle</span><br>
+  <span class="pro"><b>+</b> Eventek bőven elférnek workerekkel</span><br><br>
+  <span class="con"><b>-</b> Nem látható egyszerre beosztás + event</span><br>
+  <span class="con"><b>-</b> Kontextusváltás szükséges</span>
+</div>
+</div>
+
+<!-- ══════════ B) Split ══════════ -->
+<div class="page" id="page-1">
+<div class="info-box">
+  <b>B) Split nézet</b> — bal oldalon eventek, separator, jobb oldalon beosztás oszlopok. Mindkettő scrollozható.
+</div>
+
+<div class="phone">
+  <div class="phone-header">
+    <span class="title">Sum View — Split</span>
+  </div>
+  <div class="phone-content" style="padding:4px;">
+    <div style="display:flex;height:380px;">
+      <!-- Left: Events -->
+      <div style="width:90px;flex-shrink:0;">
+        <div style="font-size:7px;color:#4080d0;font-weight:700;text-align:center;margin-bottom:4px;">EVENTEK</div>
+        <!-- Event bar 1 -->
+        <div style="background:rgba(64,128,208,0.1);border:1px solid rgba(64,128,208,0.3);border-radius:6px;padding:4px;margin-bottom:4px;">
+          <div style="font-size:8px;font-weight:700;color:#4080d0;">Továbbk.</div>
+          <div style="font-size:6px;color:#888;">10-12</div>
+          <div class="avatar-row">
+            <div class="avatar" style="background:#e06040;width:14px;height:14px;font-size:6px;">A</div>
+            <div class="avatar" style="background:#50b060;width:14px;height:14px;font-size:6px;">B</div>
+            <div class="avatar" style="background:#d4a040;width:14px;height:14px;font-size:6px;">C</div>
+          </div>
+        </div>
+        <!-- Event bar 2 -->
+        <div style="background:rgba(80,176,96,0.1);border:1px solid rgba(80,176,96,0.3);border-radius:6px;padding:4px;">
+          <div style="font-size:8px;font-weight:700;color:#50b060;">Csapat.</div>
+          <div style="font-size:6px;color:#888;">14-17</div>
+          <div class="avatar-row">
+            <div class="avatar" style="background:#e06040;width:14px;height:14px;font-size:6px;">A</div>
+            <div class="avatar" style="background:#50b060;width:14px;height:14px;font-size:6px;">B</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="separator"></div>
+
+      <!-- Right: Schedule columns (gantt) -->
+      <div style="flex:1;overflow-x:auto;">
+        <div style="display:flex;">
+          <div class="time-col">
+            <div class="time-label">8:00</div><div class="time-label">10:00</div>
+            <div class="time-label">12:00</div><div class="time-label">14:00</div>
+            <div class="time-label">16:00</div><div class="time-label">18:00</div>
+          </div>
+          <div style="display:flex;gap:2px;">
+            <div style="width:36px;">
+              <div class="col-header">Anna</div>
+              <div class="bar-bg" style="height:120px;">
+                <div class="bar-fill" style="top:0;height:80px;background:linear-gradient(135deg,#e06040,#c04828);">
+                  <span class="bar-label">Fekt</span>
+                </div>
+              </div>
+            </div>
+            <div style="width:36px;">
+              <div class="col-header">Béla</div>
+              <div class="bar-bg" style="height:120px;">
+                <div class="bar-fill" style="top:0;height:80px;background:linear-gradient(135deg,#4080d0,#2860a8);">
+                  <span class="bar-label">Vizsg</span>
+                </div>
+              </div>
+            </div>
+            <div style="width:36px;">
+              <div class="col-header">Csilla</div>
+              <div class="bar-bg" style="height:120px;">
+                <div class="bar-fill" style="top:0;height:80px;background:linear-gradient(135deg,#50b060,#388040);">
+                  <span class="bar-label">Adm</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="info-box" style="margin-top:12px;">
+  <span class="pro"><b>+</b> Mindkettő látszik egyszerre</span><br>
+  <span class="pro"><b>+</b> Vizuálisan elkülönülnek</span><br><br>
+  <span class="con"><b>-</b> Szűk — mobil kijelzőn kevés hely mindkettőnek</span><br>
+  <span class="con"><b>-</b> Event oldal kicsi (90px), kevés worker fér el</span><br>
+  <span class="con"><b>-</b> Bonyolult layout</span>
+</div>
+</div>
+
+<!-- ══════════ C) Event hasáb ══════════ -->
+<div class="page" id="page-2">
+<div class="info-box">
+  <b>C) Event hasáb</b> — az event egyetlen skill-szélességű hasáb az oszlopok között, saját színnel, benne worker avatarok. Az idő tengelyen pozícionálva.
+</div>
+
+<div class="phone">
+  <div class="phone-header">
+    <span class="title">Sum View — Event Hasab</span>
+  </div>
+  <div class="phone-content" style="padding:4px;">
+    <div style="display:flex;">
+      <div class="time-col" style="padding-top:16px;">
+        <div class="time-label">8:00</div><div class="time-label">9:00</div>
+        <div class="time-label">10:00</div><div class="time-label">11:00</div>
+        <div class="time-label">12:00</div><div class="time-label">13:00</div>
+        <div class="time-label">14:00</div><div class="time-label">15:00</div>
+        <div class="time-label">16:00</div><div class="time-label">17:00</div>
+      </div>
+      <div style="display:flex;gap:3px;flex:1;overflow-x:auto;">
+        <!-- Shift columns -->
+        <div style="width:40px;">
+          <div class="col-header">Anna</div>
+          <div style="position:relative;height:200px;background:rgba(255,255,255,0.02);border-radius:4px;">
+            <div style="position:absolute;top:0;left:1px;right:1px;height:120px;background:linear-gradient(135deg,#e06040,#c04828);border-radius:3px;padding:2px;">
+              <span style="font-size:5px;color:white;font-weight:600;">Fekt 8-14</span>
+            </div>
+          </div>
+        </div>
+        <div style="width:40px;">
+          <div class="col-header">Béla</div>
+          <div style="position:relative;height:200px;background:rgba(255,255,255,0.02);border-radius:4px;">
+            <div style="position:absolute;top:0;left:1px;right:1px;height:120px;background:linear-gradient(135deg,#4080d0,#2860a8);border-radius:3px;padding:2px;">
+              <span style="font-size:5px;color:white;font-weight:600;">Vizsg 8-14</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- EVENT hasáb - skill szélességű -->
+        <div style="width:40px;">
+          <div class="col-header" style="color:#ffcc00;font-size:6px;">EVENT</div>
+          <div style="position:relative;height:200px;background:rgba(255,204,0,0.03);border:1px dashed rgba(255,204,0,0.3);border-radius:4px;">
+            <!-- Event 1: 10-12 -->
+            <div style="position:absolute;top:40px;left:1px;right:1px;height:40px;background:linear-gradient(135deg,#4080d0,#2860a8);border-radius:3px;padding:2px;">
+              <span style="font-size:5px;color:white;font-weight:600;">Továbbk.</span>
+              <div style="display:flex;gap:1px;margin-top:2px;">
+                <div style="width:8px;height:8px;border-radius:50%;background:#e06040;"></div>
+                <div style="width:8px;height:8px;border-radius:50%;background:#50b060;"></div>
+                <div style="width:8px;height:8px;border-radius:50%;background:#d4a040;"></div>
+              </div>
+            </div>
+            <!-- Event 2: 14-17 -->
+            <div style="position:absolute;top:120px;left:1px;right:1px;height:60px;background:linear-gradient(135deg,#50b060,#388040);border-radius:3px;padding:2px;">
+              <span style="font-size:5px;color:white;font-weight:600;">Csapat.</span>
+              <div style="display:flex;gap:1px;margin-top:2px;">
+                <div style="width:8px;height:8px;border-radius:50%;background:#e06040;"></div>
+                <div style="width:8px;height:8px;border-radius:50%;background:#50b060;"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div style="width:40px;">
+          <div class="col-header">Csilla</div>
+          <div style="position:relative;height:200px;background:rgba(255,255,255,0.02);border-radius:4px;">
+            <div style="position:absolute;top:0;left:1px;right:1px;height:120px;background:linear-gradient(135deg,#50b060,#388040);border-radius:3px;padding:2px;">
+              <span style="font-size:5px;color:white;font-weight:600;">Adm 8-14</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="info-box" style="margin-top:12px;">
+  <span class="pro"><b>+</b> Event az időtengelyen — látszik mikor van</span><br>
+  <span class="pro"><b>+</b> Nem foglal sok helyet (1 hasáb széles)</span><br>
+  <span class="pro"><b>+</b> Egyszerre látszik beosztás + event</span><br><br>
+  <span class="con"><b>-</b> Kicsi a hasáb — sok worker nem fér el (max 3-4 avatar)</span><br>
+  <span class="con"><b>-</b> Rövid event (1h) = nagyon kicsi doboz</span><br>
+  <span class="con"><b>-</b> Ha sok event van, több hasáb kell</span>
+</div>
+</div>
+
+<!-- ══════════ D) Event overlay sáv ══════════ -->
+<div class="page" id="page-3">
+<div class="info-box">
+  <b>D) Event overlay sáv</b> — az event egy félátlátszó háttérsáv az időtengelyen, ami az ÖSSZES oszlopot átfedi. Nem hasáb, hanem vízszintes sáv.
+</div>
+
+<div class="phone">
+  <div class="phone-header">
+    <span class="title">Sum View — Event Overlay</span>
+  </div>
+  <div class="phone-content" style="padding:4px;">
+    <div style="display:flex;">
+      <div class="time-col" style="padding-top:16px;">
+        <div class="time-label">8:00</div><div class="time-label">9:00</div>
+        <div class="time-label">10:00</div><div class="time-label">11:00</div>
+        <div class="time-label">12:00</div><div class="time-label">13:00</div>
+        <div class="time-label">14:00</div><div class="time-label">15:00</div>
+        <div class="time-label">16:00</div>
+      </div>
+      <div style="flex:1;position:relative;">
+        <!-- Shift columns -->
+        <div style="display:flex;gap:3px;padding-top:16px;">
+          <div style="width:50px;">
+            <div class="col-header">Anna</div>
+            <div style="position:relative;height:160px;background:rgba(255,255,255,0.02);border-radius:4px;">
+              <div style="position:absolute;top:0;left:1px;right:1px;height:100px;background:linear-gradient(135deg,#e06040,#c04828);border-radius:3px;padding:2px;">
+                <span style="font-size:6px;color:white;font-weight:600;">Fekteto</span>
+              </div>
+            </div>
+          </div>
+          <div style="width:50px;">
+            <div class="col-header">Béla</div>
+            <div style="position:relative;height:160px;background:rgba(255,255,255,0.02);border-radius:4px;">
+              <div style="position:absolute;top:0;left:1px;right:1px;height:100px;background:linear-gradient(135deg,#4080d0,#2860a8);border-radius:3px;padding:2px;">
+                <span style="font-size:6px;color:white;font-weight:600;">Vizsgalo</span>
+              </div>
+            </div>
+          </div>
+          <div style="width:50px;">
+            <div class="col-header">Csilla</div>
+            <div style="position:relative;height:160px;background:rgba(255,255,255,0.02);border-radius:4px;">
+              <div style="position:absolute;top:0;left:1px;right:1px;height:100px;background:linear-gradient(135deg,#50b060,#388040);border-radius:3px;padding:2px;">
+                <span style="font-size:6px;color:white;font-weight:600;">Admin</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Event overlay bands (absolute positioned) -->
+        <div style="position:absolute;top:56px;left:0;right:0;height:40px;background:rgba(64,128,208,0.12);border-left:3px solid #4080d0;border-radius:0 4px 4px 0;padding:2px 6px;pointer-events:none;">
+          <div style="font-size:7px;font-weight:700;color:#4080d0;">Továbbképzés 10-12</div>
+          <div style="display:flex;gap:2px;margin-top:2px;">
+            <div style="width:10px;height:10px;border-radius:50%;background:#e06040;"></div>
+            <div style="width:10px;height:10px;border-radius:50%;background:#50b060;"></div>
+            <div style="width:10px;height:10px;border-radius:50%;background:#d4a040;"></div>
+          </div>
+        </div>
+        <div style="position:absolute;top:136px;left:0;right:0;height:52px;background:rgba(80,176,96,0.12);border-left:3px solid #50b060;border-radius:0 4px 4px 0;padding:2px 6px;pointer-events:none;">
+          <div style="font-size:7px;font-weight:700;color:#50b060;">Csapatépítés 14-17</div>
+          <div style="display:flex;gap:2px;margin-top:2px;">
+            <div style="width:10px;height:10px;border-radius:50%;background:#e06040;"></div>
+            <div style="width:10px;height:10px;border-radius:50%;background:#50b060;"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="info-box" style="margin-top:12px;">
+  <span class="pro"><b>+</b> Időben pontosan pozícionált — látszik mikor van</span><br>
+  <span class="pro"><b>+</b> Nem foglal extra oszlopot</span><br>
+  <span class="pro"><b>+</b> Vizuálisan elkülönül (félátlátszó háttér + bal border)</span><br>
+  <span class="pro"><b>+</b> Bőven fér worker avatar (teljes szélesség)</span><br><br>
+  <span class="con"><b>-</b> Átfedi a shift blokkokat — zavaró lehet</span><br>
+  <span class="con"><b>-</b> pointer-events:none → nem interaktív közvetlenül</span><br>
+  <span class="con"><b>-</b> Ha event ideje = shift ideje, nehezen olvasható</span>
+</div>
+</div>
+
+<!-- ══════════ E) Event sor felül ══════════ -->
+<div class="page" id="page-4">
+<div class="info-box">
+  <b>E) Event sor felül</b> — a Gantt chart felett egy fix magasságú event sáv, horizontálisan scrollozható event kártyákkal. A beosztás alatta teljes szélességben.
+</div>
+
+<div class="phone recommend">
+  <div class="phone-header">
+    <span class="title" style="color:#50ff90;">★ E) Event sor felul (JAVASOLT)</span>
+  </div>
+  <div class="phone-content" style="padding:0;">
+    <!-- Event strip (top) -->
+    <div style="background:rgba(64,128,208,0.06);border-bottom:1px solid rgba(64,128,208,0.2);padding:6px 8px;">
+      <div style="font-size:8px;color:#4080d0;font-weight:700;margin-bottom:4px;">EVENTEK</div>
+      <div style="display:flex;gap:6px;overflow-x:auto;">
+        <!-- Event card 1 -->
+        <div style="min-width:120px;background:linear-gradient(135deg,#4080d0,#2860a8);border-radius:8px;padding:6px;flex-shrink:0;">
+          <div style="font-size:10px;font-weight:700;color:white;">Továbbképzés</div>
+          <div style="font-size:7px;color:rgba(255,255,255,0.7);">10:00–12:00</div>
+          <div style="display:flex;gap:2px;margin-top:4px;">
+            <div class="avatar" style="background:#e06040;width:16px;height:16px;font-size:7px;">A</div>
+            <div class="avatar" style="background:#50b060;width:16px;height:16px;font-size:7px;">B</div>
+            <div class="avatar" style="background:#d4a040;width:16px;height:16px;font-size:7px;">C</div>
+            <div class="avatar" style="background:#9060c0;width:16px;height:16px;font-size:7px;">D</div>
+            <div class="avatar" style="background:#607080;width:16px;height:16px;font-size:7px;">E</div>
+          </div>
+        </div>
+        <!-- Event card 2 -->
+        <div style="min-width:120px;background:linear-gradient(135deg,#50b060,#388040);border-radius:8px;padding:6px;flex-shrink:0;">
+          <div style="font-size:10px;font-weight:700;color:white;">Csapatépítés</div>
+          <div style="font-size:7px;color:rgba(255,255,255,0.7);">14:00–17:00</div>
+          <div style="display:flex;gap:2px;margin-top:4px;">
+            <div class="avatar" style="background:#e06040;width:16px;height:16px;font-size:7px;">A</div>
+            <div class="avatar" style="background:#50b060;width:16px;height:16px;font-size:7px;">B</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Schedule (bottom) -->
+    <div style="padding:4px;">
+      <div style="display:flex;">
+        <div class="time-col" style="padding-top:16px;">
+          <div class="time-label">8:00</div><div class="time-label">10:00</div>
+          <div class="time-label">12:00</div><div class="time-label">14:00</div>
+          <div class="time-label">16:00</div><div class="time-label">18:00</div>
+        </div>
+        <div style="display:flex;gap:3px;flex:1;overflow-x:auto;">
+          <div style="width:50px;">
+            <div class="col-header">Anna</div>
+            <div style="position:relative;height:120px;background:rgba(255,255,255,0.02);border-radius:4px;">
+              <div style="position:absolute;top:0;left:1px;right:1px;height:80px;background:linear-gradient(135deg,#e06040,#c04828);border-radius:3px;padding:2px;">
+                <span style="font-size:6px;color:white;font-weight:600;">Fekteto</span>
+              </div>
+            </div>
+          </div>
+          <div style="width:50px;">
+            <div class="col-header">Béla</div>
+            <div style="position:relative;height:120px;background:rgba(255,255,255,0.02);border-radius:4px;">
+              <div style="position:absolute;top:0;left:1px;right:1px;height:80px;background:linear-gradient(135deg,#4080d0,#2860a8);border-radius:3px;padding:2px;">
+                <span style="font-size:6px;color:white;font-weight:600;">Vizsgalo</span>
+              </div>
+            </div>
+          </div>
+          <div style="width:50px;">
+            <div class="col-header">Csilla</div>
+            <div style="position:relative;height:120px;background:rgba(255,255,255,0.02);border-radius:4px;">
+              <div style="position:absolute;top:0;left:1px;right:1px;height:80px;background:linear-gradient(135deg,#50b060,#388040);border-radius:3px;padding:2px;">
+                <span style="font-size:6px;color:white;font-weight:600;">Admin</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="info-box" style="margin-top:12px;border-color:#50ff90;">
+  <b style="color:#50ff90;">JAVASOLT — E) Event sor felül</b><br><br>
+  <span class="pro"><b>+</b> Mindkettő látszik egyszerre</span><br>
+  <span class="pro"><b>+</b> Event kártyák bőven elférnek (horizontálisan scrollozhatók)</span><br>
+  <span class="pro"><b>+</b> Nem zavarja a beosztás Gantt chartot</span><br>
+  <span class="pro"><b>+</b> Worker avatarok jól elférnek</span><br>
+  <span class="pro"><b>+</b> Interaktív — drag target a worker hozzárendeléshez</span><br>
+  <span class="pro"><b>+</b> Nem kell extra oszlop a Gantt-ban</span><br><br>
+  <span class="con"><b>-</b> Csökkenti a Gantt terület magasságát</span><br>
+  <span class="con"><b>-</b> Nem időtengelyen pozícionált (nem látszik vizuálisan mikor van)</span><br>
+  <span style="color:#ffcc00;"><b>→</b> Kombinálható D-vel: event sor felül + halvány overlay a Gantt-ban az időjelöléshez</span>
+</div>
+</div>
+
+<script>
+function showPage(idx) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.page-btn').forEach(b => b.classList.remove('active'));
+  document.getElementById('page-' + idx).classList.add('active');
+  document.querySelectorAll('.page-btn')[idx].classList.add('active');
+}
+</script>
+</body>
+</html>
