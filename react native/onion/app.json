@@ -1,0 +1,31 @@
+{
+  "expo": {
+    "name": "Onion",
+    "slug": "onion",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "userInterfaceStyle": "light",
+    "assetBundlePatterns": [
+      "**/*"
+    ],
+    "ios": {
+      "supportsTablet": true,
+      "bundleIdentifier": "com.onion.app"
+    },
+    "android": {
+      "package": "com.onion.app",
+      "splash": {
+        "backgroundColor": "#FFFFFF",
+        "resizeMode": "contain"
+      }
+    },
+    "extra": {
+      "eas": {
+        "projectId": "fb81bf1a-9b3b-4f25-8202-08f61bbfc33f"
+      }
+    },
+    "plugins": [
+      "expo-dev-client"
+    ]
+  }
+}
